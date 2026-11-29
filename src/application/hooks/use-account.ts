@@ -1,13 +1,13 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import type { Cartao, Movimentacao } from "@/domain/account/types";
+import type { Financas } from "@/domain/account/types";
 
-export type Conta = { cartoes: Cartao[]; movimentacoes: Movimentacao[] };
+export type { Conta } from "@/domain/account/types";
 export const AccountContext = createContext<{
-  conta: Conta;
+  conta: Financas;
   restaurar: () => void;
-  atualizar: (alterar: (atual: Conta) => Conta) => void;
+  atualizar: (alterar: (atual: Financas) => Financas) => void;
 } | null>(null);
 
 export function useAccount() {

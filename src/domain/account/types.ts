@@ -16,7 +16,7 @@ export type Movimentacao = {
   /** "AAAA-MM-DD" */
   data: string;
   /** Presente so em compras parceladas (RN12). O divisor de parcelas entra no card FF-0032. */
-  parcela?: { atual: number; total: number };
+  parcela?: { atual: number; total: number; grupo?: string };
   pagamento?: FormaDePagamento;
   cartaoId?: string;
 };
@@ -45,3 +45,12 @@ export type CodigoDeErro =
   | "data-invalida";
 
 export type ErrosDoFormulario = Partial<Record<CampoDoFormulario, CodigoDeErro>>;
+
+export type Conta = { cartoes: Cartao[]; movimentacoes: Movimentacao[] };
+
+export type Investimento = {
+  id: string; nome: string; categoria: string; operacao: "aporte" | "resgate"; valor: number;
+  data: string; idx?: "selic" | "cdi" | null; pct?: number;
+};
+export type Meta = { categoria: string; valor: number };
+export type Financas = Conta & { investimentos: Investimento[]; metas: Meta[] };

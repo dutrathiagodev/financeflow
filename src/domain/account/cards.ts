@@ -1,5 +1,5 @@
 import { somar } from "../shared/money";
-import type { Cartao, Movimentacao } from "./types";
+import type { Cartao, Conta, Movimentacao } from "./types";
 
 export function diaNoMes(base: string, meses: number, dia: number): string {
   const [ano, mes] = base.split("-").map(Number);
@@ -15,9 +15,17 @@ export function faturaAberta(cartao: Cartao, movimentos: readonly Movimentacao[]
   const fim = diaNoMes(hoje, deslocamento, fechamentoDia);
   const venceNesteMes = diaNoMes(fim, 0, vencimentoDia);
   const vence = venceNesteMes > fim ? venceNesteMes : diaNoMes(fim, 1, vencimentoDia);
-  const compras = movimentos.filter(m => m.tipo === "despesa" && m.cartaoId === cartao.id && m.data > inicio && m.data <= fim);
+  const compras = movimentos.filter(m => m.tipo === "despesa" && m.cartaoId === cartao.id && m.data > inicio && m.data <= hoje);
   const fatura = somar(...compras.map(m => m.valor));
   return { fatura, disponivel: somar(cartao.limite, -fatura), vence, uso: Math.round(100 * fatura / cartao.limite) };
+}
+
+export function removerCartao<T extends Conta>(conta: T, id: string): T {
+  return {
+    ...conta,
+    cartoes: conta.cartoes.filter(cartao => cartao.id !== id),
+    movimentacoes: conta.movimentacoes.map(m => m.cartaoId === id ? { ...m, cartaoId: undefined } : m),
+  };
 }
 
 /** Preserva o ciclo mesmo quando fevereiro encurta o mês de uma compra feita no dia 31. */

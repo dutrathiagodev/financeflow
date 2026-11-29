@@ -9,7 +9,7 @@ import { CreditCard } from "@/components/ui/credit-card";
 import { Select } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { TransactionItem } from "@/components/sections/lancamentos/transaction-item";
-import { faturaAberta } from "@/domain/account/cards";
+import { faturaAberta, removerCartao } from "@/domain/account/cards";
 import type { Cartao } from "@/domain/account/types";
 import { formatarData, formatarReais } from "@/lib/format";
 import { CardDialog } from "./card-dialog";
@@ -24,16 +24,14 @@ export function Cartoes() {
   const visiveis = compras.filter(m => selecionado === "todos" || (m.cartaoId ?? "sem") === selecionado);
 
   function remover(c: Cartao) {
-    atualizar(atual => ({
-      cartoes: atual.cartoes.filter(item => item.id !== c.id),
-      movimentacoes: atual.movimentacoes.map(m => m.cartaoId === c.id ? { ...m, cartaoId: undefined } : m),
-    }));
+    atualizar(atual => removerCartao(atual, c.id));
     setConfirmarCartao(null);
     if (filtro === c.id) setFiltro("todos");
   }
 
   return <div className="mx-auto grid max-w-[1360px] gap-4 px-4 py-5 lg:px-8">
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <h1 className="font-display text-2xl font-bold lg:hidden">Cartões</h1>
+    <div className="flex flex-col items-start gap-3 lg:flex-row lg:items-center lg:justify-between">
       <p className="text-muted">Compras no cartão entram na fatura aberta de cada cartão. Parcelas futuras aparecem como “agendada”.</p>
       <CardDialog onSalvar={c => atualizar(atual => ({ ...atual, cartoes: [...atual.cartoes, c] }))} />
     </div>
