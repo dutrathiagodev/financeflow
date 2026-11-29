@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
+import { useAccount } from "@/application/hooks/use-account";
 import { useToday } from "@/application/hooks/use-today";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Field, Input, Select } from "@/components/ui/field";
+import { Field, Input, Select, SelectOptions } from "@/components/ui/field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { errosDoFormulario, formulario } from "@/content/lancamentos";
 import { categoriaPadrao, categoriasDoTipo } from "@/domain/account/categories";
@@ -30,6 +32,7 @@ function rascunhoVazio(tipo: TipoMovimentacao, data: string): RascunhoMovimentac
 
 /** Formulario de nova movimentacao (RF01). A validacao e do dominio; aqui so ha estado e eventos. */
 export function MovementForm({ onAdicionar }: MovementFormProps) {
+  const { conta } = useAccount();
   const prefixo = useId();
   const hojeLocal = useToday();
   const [base, setBase] = useState<RascunhoMovimentacao>(() => rascunhoVazio("despesa", ""));
@@ -44,7 +47,7 @@ export function MovementForm({ onAdicionar }: MovementFormProps) {
   // Trocar o tipo reseta a categoria para uma valida (RN03).
   function alterarTipo(tipo: TipoMovimentacao) {
     setErros((atuais) => ({ ...atuais, categoria: undefined }));
-    setBase((atual) => ({ ...atual, tipo, categoria: categoriaPadrao(tipo) }));
+    setBase((atual) => ({ ...atual, tipo, cartaoId: undefined, parcelas: 1, categoria: categoriaPadrao(tipo) }));
   }
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
@@ -116,13 +119,25 @@ export function MovementForm({ onAdicionar }: MovementFormProps) {
             onChange={(e) => alterar("categoria", e.target.value)}
             {...aria("categoria")}
           >
-            {categoriasDoTipo(rascunho.tipo).map((categoria) => (
-              <option key={categoria} value={categoria}>
-                {categoria}
-              </option>
-            ))}
+            <SelectOptions valores={categoriasDoTipo(rascunho.tipo)} />
           </Select>
         </Field>
+        {rascunho.tipo === "despesa" && (
+          <>
+            <Field label="Forma de pagamento" erro={mensagem("pagamento")}>
+              <Select name="pagamento" value={rascunho.cartaoId ?? ""} onChange={e => setBase({ ...base, cartaoId: e.target.value || undefined, parcelas: 1 })}>
+                <option value="">À vista</option>
+                {conta.cartoes.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
+              </Select>
+            </Field>
+            {!conta.cartoes.length && <Link href="/cartoes" className="mb-3 inline-block underline">Cadastrar cartão</Link>}
+            {rascunho.cartaoId && <Field label="Parcelas" erro={mensagem("parcelas")}>
+              <Select name="parcelas" value={rascunho.parcelas ?? 1} onChange={e => setBase({ ...base, parcelas: Number(e.target.value) })}>
+                {Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{i + 1}x</option>)}
+              </Select>
+            </Field>}
+          </>
+        )}
         <Button type="submit" block>
           {formulario.enviar}
         </Button>
