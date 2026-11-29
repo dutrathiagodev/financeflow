@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useAccount } from "./use-account";
+import { useCallback, useMemo } from "react";
 import {
   definirMeta,
   divisaoPorCategoria,
@@ -22,7 +23,7 @@ import type { Result } from "@/domain/shared/result";
  * (`financeflow:metas`) entra no card FF-0038.
  */
 export function useGoals(investimentos: readonly Investimento[]) {
-  const [metas, setMetas] = useState<Meta[]>([]);
+  const { conta: { metas }, atualizar } = useAccount();
 
   const divisao = useMemo(() => divisaoPorCategoria(investimentos), [investimentos]);
   const progressos = useMemo(() => progressoDasMetas(investimentos, metas), [investimentos, metas]);
@@ -30,15 +31,15 @@ export function useGoals(investimentos: readonly Investimento[]) {
   const definir = useCallback(
     (rascunho: RascunhoMeta): Result<Meta[], ErrosDoFormularioDeMeta> => {
       const resultado = definirMeta(metas, rascunho);
-      if (resultado.ok) setMetas(resultado.valor);
+      if (resultado.ok) atualizar(conta => ({ ...conta, metas: resultado.valor }));
       return resultado;
     },
-    [metas],
+    [metas, atualizar],
   );
 
   const remover = useCallback((categoria: CategoriaDeInvestimento) => {
-    setMetas((atuais) => removerMeta(atuais, categoria));
-  }, []);
+    atualizar(conta => ({ ...conta, metas: removerMeta(conta.metas, categoria) }));
+  }, [atualizar]);
 
   return { metas, divisao, progressos, definir, remover };
 }
