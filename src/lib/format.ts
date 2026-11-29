@@ -43,7 +43,7 @@ export function formatarVariacao(valor: number): string {
   return `${valor < 0 ? "−" : "+"}${percentual.format(Math.abs(valor))}%`;
 }
 
-const escala = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+const escala = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 
 /** Rotulo curto do eixo vertical: 1500 -> "1,5 mil", 250 -> "250". */
 export function formatarEscala(valor: number): string {
