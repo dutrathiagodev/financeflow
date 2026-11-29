@@ -11,6 +11,7 @@ type TransactionListProps = {
   /** Quantas movimentacoes existem ao todo, com ou sem filtro. */
   total: number;
   hoje: string;
+  cartoes?: readonly { id: string; nome: string }[];
   onExcluir: (id: string) => void;
   /** Controles de filtro, mostrados so quando ha movimentacoes. */
   filtros?: ReactNode;
@@ -34,6 +35,7 @@ function EstadoVazio({ titulo, dica, children }: { titulo: string; dica: string;
  */
 export function TransactionList({
   movimentacoes,
+  cartoes,
   total,
   hoje,
   onExcluir,
@@ -75,7 +77,7 @@ export function TransactionList({
               </div>
               <ul>
                 {movimentacoes.map((m) => (
-                  <TransactionItem key={m.id} movimentacao={m} hoje={hoje} onExcluir={onExcluir} />
+                  <TransactionItem key={m.id} movimentacao={m} nomeCartao={cartoes && (cartoes.find(c => c.id === m.cartaoId)?.nome ?? "Sem cartão")} hoje={hoje} onExcluir={onExcluir} />
                 ))}
               </ul>
             </>

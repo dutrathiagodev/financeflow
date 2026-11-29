@@ -82,6 +82,8 @@ export const formulario = {
 // Chaves = codigos de erro de src/domain/account/types.ts (CodigoDeErro). O formulario indexa este
 // objeto com esse tipo, entao o TypeScript acusa se faltar uma mensagem.
 export const errosDoFormulario = {
+  "cartao-invalido": "Escolha um cartão disponível para esta despesa.",
+  "parcelas-invalidas": "Escolha de 1 a 12 parcelas, com pelo menos um centavo em cada.",
   "descricao-vazia": "Informe uma descrição, por exemplo \"Almoço\".",
   "valor-invalido": "Informe um valor maior que zero.",
   "categoria-invalida": "Escolha uma categoria da lista.",

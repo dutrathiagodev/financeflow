@@ -15,6 +15,7 @@ import type {
   RascunhoMovimentacao,
 } from "@/domain/account/types";
 import type { Result } from "@/domain/shared/result";
+import { useAccount } from "./use-account";
 import { useToday } from "./use-today";
 
 /** A ultima movimentacao excluida e onde ela estava, para o "Desfazer". */
@@ -22,10 +23,11 @@ type ExclusaoDesfazivel = { movimentacao: Movimentacao; posicao: PosicaoOriginal
 
 /**
  * Estado das movimentacoes. So orquestra: le o estado, chama a funcao pura do dominio e guarda
- * o resultado. A persistencia no localStorage entra no card FF-0038.
+ * o resultado na conta compartilhada entre as telas.
  */
 export function useTransactions() {
-  const [movimentacoes, setMovimentacoes] = useState<Movimentacao[]>([]);
+  const { conta, atualizar } = useAccount();
+  const { movimentacoes } = conta;
 
   // So a ultima exclusao pode ser desfeita; ela vira definitiva quando o aviso some (RF04).
   const [excluida, setExcluida] = useState<ExclusaoDesfazivel | null>(null);
@@ -37,11 +39,14 @@ export function useTransactions() {
 
   const adicionar = useCallback(
     (rascunho: RascunhoMovimentacao): Result<Movimentacao[], ErrosDoFormulario> => {
-      const resultado = adicionarMovimentacao(movimentacoes, rascunho);
-      if (resultado.ok) setMovimentacoes(resultado.valor);
+      let resultado: Result<Movimentacao[], ErrosDoFormulario> = { ok: false, erro: {} };
+      atualizar(atual => {
+        resultado = adicionarMovimentacao(atual.movimentacoes, rascunho, undefined, atual.cartoes);
+        return resultado.ok ? { ...atual, movimentacoes: resultado.valor } : atual;
+      });
       return resultado;
     },
-    [movimentacoes],
+    [atualizar],
   );
 
   const excluir = useCallback(
@@ -49,16 +54,20 @@ export function useTransactions() {
       const posicao = posicaoDe(movimentacoes, id);
       if (!posicao) return;
       setExcluida({ movimentacao: movimentacoes[posicao.indice], posicao });
-      setMovimentacoes(excluirMovimentacao(movimentacoes, id));
+      atualizar(atual => ({ ...atual, movimentacoes: excluirMovimentacao(atual.movimentacoes, id) }));
     },
-    [movimentacoes],
+    [atualizar, movimentacoes],
   );
 
   const desfazerExclusao = useCallback(() => {
     if (!excluida) return;
-    setMovimentacoes((lista) => restaurarMovimentacao(lista, excluida.movimentacao, excluida.posicao));
+    atualizar(atual => {
+      const m = excluida.movimentacao;
+      const restaurada = atual.cartoes.some(c => c.id === m.cartaoId) ? m : { ...m, cartaoId: undefined };
+      return { ...atual, movimentacoes: restaurarMovimentacao(atual.movimentacoes, restaurada, excluida.posicao) };
+    });
     setExcluida(null);
-  }, [excluida]);
+  }, [excluida, atualizar]);
 
   /** A exclusao fica definitiva: nao ha mais o que desfazer. */
   const confirmarExclusao = useCallback(() => setExcluida(null), []);
