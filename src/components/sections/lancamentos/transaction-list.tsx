@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { lista as textos } from "@/content/lancamentos";
 import type { Movimentacao } from "@/domain/account/types";
 import { TransactionItem } from "./transaction-item";
@@ -20,16 +21,6 @@ type TransactionListProps = {
   /** Chamado pelos botoes "Limpar filtros" (com resultados e no estado sem resultado). */
   onLimparFiltros: () => void;
 };
-
-function EstadoVazio({ titulo, dica, children }: { titulo: string; dica: string; children?: ReactNode }) {
-  return (
-    <div className="py-6 text-center">
-      <p className="font-display text-[1.05rem] font-bold tracking-[-0.01em]">{titulo}</p>
-      <p className="mt-1 text-muted">{dica}</p>
-      {children}
-    </div>
-  );
-}
 
 /**
  * Lista de movimentacoes (RF03). Mostra tudo, de todos os meses, ate a pessoa filtrar.
@@ -54,7 +45,7 @@ export function TransactionList({
       className="min-w-0"
     >
       {total === 0 ? (
-        <EstadoVazio titulo={textos.vazio.titulo} dica={textos.vazio.dica} />
+        <EmptyState titulo={textos.vazio.titulo} dica={textos.vazio.dica} />
       ) : (
         <>
           {filtros}
@@ -66,11 +57,11 @@ export function TransactionList({
             </div>
           ) : null}
           {movimentacoes.length === 0 ? (
-            <EstadoVazio titulo={textos.semResultado.titulo} dica={textos.semResultado.dica}>
+            <EmptyState titulo={textos.semResultado.titulo} dica={textos.semResultado.dica}>
               <Button variant="outline" className="mt-4" onClick={onLimparFiltros}>
                 {textos.semResultado.limpar}
               </Button>
-            </EstadoVazio>
+            </EmptyState>
           ) : (
             <>
               {/* Cabecalho so no computador; cada linha ja se explica sozinha para o leitor de tela. */}

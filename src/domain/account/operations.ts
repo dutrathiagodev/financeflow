@@ -6,7 +6,7 @@ import type { ErrosDoFormulario, Movimentacao, RascunhoMovimentacao } from "./ty
 import { validarMovimentacao } from "./validation";
 
 /** Da mais recente para a mais antiga; em empate de data, a adicionada por ultimo fica em cima. */
-export function ordenarPorData(lista: readonly Movimentacao[]): Movimentacao[] {
+export function ordenarPorData<T extends { data: string }>(lista: readonly T[]): T[] {
   return lista
     .map((m, indice) => ({ m, indice }))
     .sort((a, b) => (a.m.data === b.m.data ? a.indice - b.indice : a.m.data < b.m.data ? 1 : -1))
