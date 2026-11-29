@@ -136,6 +136,24 @@ describe("carregarMercado: erro das APIs (RN14)", () => {
 });
 
 describe("carregarMercado: resposta parcial", () => {
+  it("nao carimba o cache como novo: a proxima abertura busca de novo", async () => {
+    const velho = { dados: completo, em: AGORA - 2 * VALIDADE_DO_CACHE_MS };
+    const parcial = { dados: { selic: taxa(14) }, semRede: false };
+    const { deps, cache, buscar } = montar({ guardado: velho, resposta: parcial });
+    await carregarMercado(deps);
+    expect(cache.guardar).toHaveBeenCalledWith(expect.objectContaining({ em: velho.em }));
+    await carregarMercado(deps);
+    expect(buscar).toHaveBeenCalledTimes(2);
+  });
+
+  it("sem cache anterior, resposta parcial tambem nao fica como fresca", async () => {
+    const parcial = { dados: { selic: taxa(14) }, semRede: false };
+    const { deps, buscar } = montar({ resposta: parcial });
+    await carregarMercado(deps);
+    await carregarMercado(deps);
+    expect(buscar).toHaveBeenCalledTimes(2);
+  });
+
   it("o que veio entra por cima, o que faltou mantem o ultimo valor e e avisado", async () => {
     const velho = { dados: completo, em: 1 };
     const { deps, cache } = montar({

@@ -7,6 +7,12 @@ describe("subtrair", () => {
     expect(subtrair(0.3, 0.1)).toBe(0.2);
     expect(subtrair(10, 12.5)).toBe(-2.5);
   });
+
+  it("arredonda como arredondar (1.005 vale 1,01 nos dois)", () => {
+    expect(arredondar(1.005)).toBe(1.01);
+    expect(subtrair(1.005, 0)).toBe(1.01);
+    expect(somar(1.005)).toBe(1.01);
+  });
 });
 
 describe("dividirEmParcelas (RN12)", () => {
