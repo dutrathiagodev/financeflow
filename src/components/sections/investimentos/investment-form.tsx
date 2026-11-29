@@ -21,7 +21,7 @@ type InvestmentFormProps = {
   /** Recebe o rascunho; devolve os erros do dominio ou nada quando salvou. */
   onRegistrar: (rascunho: RascunhoInvestimento) => ErrosDoFormularioDeInvestimento | null;
   /** Quanto esta investido num investimento: so serve para a mensagem do resgate (RN08). */
-  investidoNo: (nome: string, categoria?: string) => number;
+  investidoNo: (nome: string, categoria?: string, ate?: string) => number;
   /** Nomes ja registrados, sugeridos no campo Nome (ajuda a resgatar do investimento certo). */
   nomes: readonly string[];
 };
@@ -79,7 +79,7 @@ export function InvestmentForm({ onRegistrar, investidoNo, nomes }: InvestmentFo
     const codigo = erros[campo];
     if (!codigo) return undefined;
     if (codigo === "resgate-acima-do-investido") {
-      return resgateAcima(formatarReais(investidoNo(rascunho.nome, rascunho.categoria)));
+      return resgateAcima(formatarReais(investidoNo(rascunho.nome, rascunho.categoria, rascunho.data)));
     }
     return errosDoFormulario[codigo];
   };

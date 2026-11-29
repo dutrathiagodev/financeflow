@@ -145,9 +145,9 @@ describe("estimarRendimentos: indice e percentual", () => {
     expect(r.estimado).toBe(1150.15);
   });
 
-  it("sem indice, o valor estimado e o investido e nao ha rendimento", () => {
+  it("sem indice, nao ha estimativa: o valor nominal fica so em investido", () => {
     const [r] = estimarRendimentos([inv({ idx: null })], dados, HOJE);
-    expect(r).toMatchObject({ investido: 1000, estimado: 1000, rendimento: null, percentual: null, idx: null });
+    expect(r).toMatchObject({ investido: 1000, estimado: null, rendimento: null, percentual: null, idx: null });
     expect(r.semTaxa).toBe(false);
   });
 
@@ -210,7 +210,13 @@ describe("totaisDoRendimento", () => {
       dados,
       HOJE,
     );
-    expect(totaisDoRendimento(r)).toEqual({ investido: 1500, estimado: 1636.5, rendimento: 136.5 });
+    // O investimento sem indice entra em Investido, mas nao em Valor estimado nem em Rendimento.
+    expect(totaisDoRendimento(r)).toEqual({ investido: 1500, estimado: 1136.5, rendimento: 136.5 });
+  });
+
+  it("so investimentos sem indice: total estimado e rendimento ficam sem valor", () => {
+    const r = estimarRendimentos([inv({ idx: null, valor: 500 })], dados, HOJE);
+    expect(totaisDoRendimento(r)).toEqual({ investido: 500, estimado: null, rendimento: null });
   });
 
   it("com algum investimento sem taxa, nao mostra total estimado", () => {
