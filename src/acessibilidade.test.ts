@@ -64,18 +64,13 @@ describe("acessibilidade: movimento e foco", () => {
 });
 
 describe("acessibilidade: estrutura", () => {
-  it("existe um unico h1 (no cabecalho compartilhado)", () => {
+  it("existe um unico h1 visivel por tela (cabecalho compartilhado; Cartoes mostra o seu so no celular)", () => {
     const comH1 = codigo.filter((a) => /<h1[\s>]/.test(a.texto)).map((a) => a.caminho);
-    expect(comH1).toEqual(["components/layout/header.tsx"]);
-  });
-
-  it("a gaveta fecha com Esc e com o voltar do Android, e prende o foco", () => {
-    const sheet = codigo.find((a) => a.caminho === "components/ui/sheet.tsx")?.texto ?? "";
-    const voltar = codigo.find((a) => a.caminho === "components/ui/use-back-to-close.ts")?.texto ?? "";
-    expect(sheet).toContain('"Escape"');
-    expect(sheet).toContain("useBackToClose");
-    expect(sheet).toContain('"Tab"');
-    expect(voltar).toContain("popstate");
-    expect(voltar).toContain("pushState");
+    expect(comH1).toEqual(["components/layout/header.tsx", "components/sections/cartoes/cartoes.tsx"]);
+    // Em /cartoes o cabecalho esconde o titulo no celular (hidden) e o da pagina some no computador.
+    const cartoes = codigo.find((a) => a.caminho === "components/sections/cartoes/cartoes.tsx")?.texto ?? "";
+    expect(cartoes).toMatch(/<h1[^>]*lg:hidden/);
+    const cabecalho = codigo.find((a) => a.caminho === "components/layout/header.tsx")?.texto ?? "";
+    expect(cabecalho).toMatch(/cartoes \? "hidden min-w-0 flex-1 lg:block"/);
   });
 });

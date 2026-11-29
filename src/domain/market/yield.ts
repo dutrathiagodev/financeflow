@@ -11,7 +11,7 @@ export type RendimentoEstimado = {
   nome: string;
   /** Aportes - resgates, em reais. */
   investido: number;
-  /** Valor de hoje com juros compostos. null quando o indice nao tem taxa carregada. */
+  /** Valor de hoje com juros compostos. null sem indice ou quando o indice nao tem taxa carregada. */
   estimado: number | null;
   /** estimado - investido. null quando nao ha estimativa ou o investimento nao acompanha indice. */
   rendimento: number | null;
@@ -26,8 +26,9 @@ export type RendimentoEstimado = {
 };
 
 export type TotaisDoRendimento = {
+  /** Soma da coluna Investido (todos os investimentos). */
   investido: number;
-  /** null se algum investimento com indice ainda esta sem taxa. */
+  /** Soma so dos valores estimados mostrados. null se algum indice esta sem taxa ou nenhum investimento tem indice. */
   estimado: number | null;
   rendimento: number | null;
 };
@@ -92,7 +93,8 @@ export function estimarRendimentos(
       {
         nome: grupo[0].nome,
         investido,
-        estimado: semTaxa ? null : estimado,
+        // Sem indice ou sem taxa nao ha estimativa (card FF-0037): o valor nominal fica so em `investido`.
+        estimado: calculavel ? estimado : null,
         rendimento,
         percentual: rendimento !== null && investido > 0 ? (rendimento / investido) * 100 : null,
         idx,
@@ -103,10 +105,19 @@ export function estimarRendimentos(
   });
 }
 
-/** Soma de todos os investimentos. Se algum esta sem taxa, o total estimado nao e confiavel (null). */
+/**
+ * Cada total e a soma da propria coluna, so com o que aparece nela: investimentos sem indice nao
+ * entram em Valor estimado nem em Rendimento. Se algum indice ainda esta sem taxa, o total
+ * estimado nao e confiavel (null).
+ */
 export function totaisDoRendimento(rendimentos: readonly RendimentoEstimado[]): TotaisDoRendimento {
   const investido = somar(...rendimentos.map((r) => r.investido));
-  if (rendimentos.some((r) => r.semTaxa)) return { investido, estimado: null, rendimento: null };
-  const estimado = somar(...rendimentos.map((r) => r.estimado ?? r.investido));
-  return { investido, estimado, rendimento: subtrair(estimado, investido) };
+  if (rendimentos.length === 0) return { investido, estimado: 0, rendimento: 0 };
+  const comEstimativa = rendimentos.filter((r) => r.estimado !== null && r.rendimento !== null);
+  if (rendimentos.some((r) => r.semTaxa) || comEstimativa.length === 0) {
+    return { investido, estimado: null, rendimento: null };
+  }
+  const estimado = somar(...comEstimativa.map((r) => r.estimado ?? 0));
+  const rendimento = somar(...comEstimativa.map((r) => r.rendimento ?? 0));
+  return { investido, estimado, rendimento };
 }

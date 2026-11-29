@@ -52,7 +52,10 @@ describe("YieldPanel (RF23, RN13)", () => {
     const out = painel([aporte, { ...aporte, id: "b", nome: "CDB", idx: null, valor: 500 }]);
     expect(out).toContain("Total");
     expect(out).toContain("R$ 1.500,00");
-    expect(out).toContain("R$ 1.636,50");
+    // Total estimado soma so quem tem indice (R$ 1.136,50); o CDB sem indice aparece como traco.
+    expect(out).toContain("R$ 1.136,50");
+    expect(out).not.toContain("R$ 1.636,50");
+    expect(out).toMatch(/CDB[\s\S]*?sem índice[\s\S]*?R\$ 500,00[\s\S]*?Valor estimado: <\/span>—/);
   });
 
   it("sem investimentos mostra estado vazio", () => {

@@ -12,10 +12,13 @@ type TransactionListProps = {
   /** Quantas movimentacoes existem ao todo, com ou sem filtro. */
   total: number;
   hoje: string;
+  cartoes?: readonly { id: string; nome: string }[];
   onExcluir: (id: string) => void;
   /** Controles de filtro, mostrados so quando ha movimentacoes. */
   filtros?: ReactNode;
-  /** Chamado pelo botao "Limpar filtros" do estado sem resultado. */
+  /** Ha algum filtro escolhido: mostra o botao "Limpar filtros" tambem quando ha resultados. */
+  filtrosAtivos?: boolean;
+  /** Chamado pelos botoes "Limpar filtros" (com resultados e no estado sem resultado). */
   onLimparFiltros: () => void;
 };
 
@@ -25,10 +28,12 @@ type TransactionListProps = {
  */
 export function TransactionList({
   movimentacoes,
+  cartoes,
   total,
   hoje,
   onExcluir,
   filtros,
+  filtrosAtivos = false,
   onLimparFiltros,
 }: TransactionListProps) {
   return (
@@ -44,6 +49,13 @@ export function TransactionList({
       ) : (
         <>
           {filtros}
+          {filtrosAtivos && movimentacoes.length > 0 ? (
+            <div className="mb-3 flex justify-end">
+              <Button variant="outline" onClick={onLimparFiltros}>
+                {textos.semResultado.limpar}
+              </Button>
+            </div>
+          ) : null}
           {movimentacoes.length === 0 ? (
             <EmptyState titulo={textos.semResultado.titulo} dica={textos.semResultado.dica}>
               <Button variant="outline" className="mt-4" onClick={onLimparFiltros}>
@@ -66,7 +78,7 @@ export function TransactionList({
               </div>
               <ul>
                 {movimentacoes.map((m) => (
-                  <TransactionItem key={m.id} movimentacao={m} hoje={hoje} onExcluir={onExcluir} />
+                  <TransactionItem key={m.id} movimentacao={m} nomeCartao={cartoes && (cartoes.find(c => c.id === m.cartaoId)?.nome ?? "Sem cartão")} hoje={hoje} onExcluir={onExcluir} />
                 ))}
               </ul>
             </>
