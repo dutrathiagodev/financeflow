@@ -26,7 +26,7 @@ export function Investimentos() {
 
   return (
     <div className="mx-auto max-w-[1360px] px-4 pb-36 pt-6 lg:px-8 lg:pb-14">
-      <MarketData />
+      <MarketData investimentos={investimentos} />
       <div className="mt-4">
         <InvestmentSummary totais={totais} />
       </div>

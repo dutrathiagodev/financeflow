@@ -221,6 +221,14 @@ describe("resgate (RF13 / RN08)", () => {
     expect(pedido("Fundos", "50,01").ok).toBe(false);
   });
 
+  it("nao da para resgatar antes de aportar: o limite conta so o que existia ate a data do resgate", () => {
+    const aportado = [inv({ nome: "B", valor: 1000, data: "2026-11-28" })];
+    const antes = validarInvestimento(resgate({ nome: "B", valor: "1000", data: "2026-11-20" }), aportado);
+    expect(antes).toEqual({ ok: false, erro: { valor: "resgate-acima-do-investido" } });
+    expect(validarInvestimento(resgate({ nome: "B", valor: "1000", data: "2026-11-28" }), aportado).ok).toBe(true);
+    expect(investidoEm(aportado, "B", undefined, "2026-11-27")).toBe(0);
+  });
+
   it("dentro do investido e aceito", () => {
     expect(validarInvestimento(resgate({ valor: "120" }), lista).ok).toBe(true);
   });
