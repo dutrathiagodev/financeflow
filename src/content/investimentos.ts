@@ -66,3 +66,36 @@ export const errosDoFormulario = {
   "data-invalida": "Escolha uma data que exista no calendário.",
   "percentual-invalido": "Informe um percentual entre 1 e 1000, por exemplo 100.",
 } as const;
+
+export const divisao = {
+  titulo: "Divisão por categoria",
+  rotulo: "Divisão do total investido por categoria",
+  vazio: "Quando você registrar um aporte, a divisão por categoria aparece aqui.",
+  /** "Renda fixa: R$ 700,00 (70%)", lido pelo leitor de tela no lugar da barra colorida. */
+  fatia: (categoria: string, valor: string, pct: number) => `${categoria}: ${valor} (${pct}%)`,
+} as const;
+
+export const meta = {
+  titulo: "Meta",
+  /** Sem meta nenhuma: a barra nao aparece, so esta dica. */
+  vazio: "Sem meta por enquanto. Escolha uma categoria e um valor para acompanhar o progresso.",
+  tituloDaMeta: (categoria: string) => `Meta: ${categoria}`,
+  /** "R$ 1.200,00 de R$ 3.000,00 · 40%" */
+  progresso: (investido: string, meta: string, pct: number) => `${investido} de ${meta} · ${pct}%`,
+  falta: (valor: string) => `Faltam ${valor}`,
+  atingida: "Meta atingida",
+  remover: (categoria: string) => `Remover a meta de ${categoria}`,
+  formulario: {
+    categoria: "Categoria",
+    valor: "Valor da meta (R$)",
+    valorExemplo: "3.000,00",
+    enviar: "Salvar meta",
+  },
+  sucesso: { definida: "Meta salva.", removida: "Meta removida." },
+} as const;
+
+// Chaves = codigos de erro de CodigoDeErroDeMeta (src/domain/account/types.ts).
+export const errosDaMeta = {
+  "categoria-invalida": "Escolha uma categoria da lista.",
+  "valor-invalido": "Informe um valor maior que zero.",
+} as const;
