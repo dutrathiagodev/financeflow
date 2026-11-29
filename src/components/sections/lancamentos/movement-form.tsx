@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
 import { useAccount } from "@/application/hooks/use-account";
 import { useToday } from "@/application/hooks/use-today";
@@ -129,6 +130,7 @@ export function MovementForm({ onAdicionar }: MovementFormProps) {
                 {conta.cartoes.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
               </Select>
             </Field>
+            {!conta.cartoes.length && <Link href="/cartoes" className="mb-3 inline-block underline">Cadastrar cartão</Link>}
             {rascunho.cartaoId && <Field label="Parcelas" erro={mensagem("parcelas")}>
               <Select name="parcelas" value={rascunho.parcelas ?? 1} onChange={e => setBase({ ...base, parcelas: Number(e.target.value) })}>
                 {Array.from({ length: 12 }, (_, i) => <option key={i} value={i + 1}>{i + 1}x</option>)}

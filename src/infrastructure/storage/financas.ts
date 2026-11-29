@@ -1,11 +1,11 @@
 import { exemplo } from "@/domain/account/examples";
-import { decodificar, parseCartoes, parseInvestimentos, parseMetas, parseMovimentacoes, parseMercado, type CacheMercado } from "@/domain/account/parse";
+import { decodificar, parseCartoes, parseInvestimentos, parseMetas, parseMovimentacoes } from "@/domain/account/parse";
 import type { Financas } from "@/domain/account/types";
 
 const listas = ["movimentacoes", "cartoes", "investimentos", "metas"] as const;
 const chave = (lista: string) => "financeflow:" + lista;
 const legado = chave("conta:v1");
-const mercado = chave("mercado:v1");
+
 
 function lerListas(storage: Storage): Financas {
   const antiga = decodificar(storage.getItem(legado));
@@ -33,6 +33,7 @@ function gravar(storage: Storage, conta: Financas, antes?: Financas) {
       const texto = JSON.stringify(conta[lista]);
       const original = storage.getItem(k);
       if (texto === original) continue;
+      if (!antes && original !== null) storage.setItem(k + ":backup", original);
       storage.setItem(k, texto);
       anteriores.set(k, original);
     }
@@ -64,14 +65,24 @@ export function criarStorageFinancas(obterStorage: () => Storage) {
     notificar();
   }
   function sincronizar(e: StorageEvent) {
-    if (!armazenamento || e.storageArea !== armazenamento ||
-        (e.key !== null && !listas.some(lista => e.key === chave(lista)))) return;
-    conta = lerListas(armazenamento);
+    if (!armazenamento || !conta || e.storageArea !== armazenamento) return;
+    if (e.key === null) conta = lerListas(armazenamento);
+    else {
+      const lista = listas.find(nome => chave(nome) === e.key);
+      if (!lista) return;
+      const dados = decodificar(armazenamento.getItem(e.key));
+      switch (lista) {
+        case "cartoes": conta = { ...conta, cartoes: parseCartoes(dados) }; break;
+        case "movimentacoes": conta = { ...conta, movimentacoes: parseMovimentacoes(dados) }; break;
+        case "investimentos": conta = { ...conta, investimentos: parseInvestimentos(dados) }; break;
+        case "metas": conta = { ...conta, metas: parseMetas(dados) }; break;
+      }
+    }
     notificar();
   }
   function atualizar(alterar: (atual: Financas) => Financas) {
     iniciar();
-    const anterior = armazenamento ? lerListas(armazenamento) : conta!;
+    const anterior = conta!;
     const nova = alterar(anterior);
     if (armazenamento) gravar(armazenamento, nova, anterior);
     conta = nova;
@@ -86,14 +97,4 @@ export function criarStorageFinancas(obterStorage: () => Storage) {
       return () => { ouvintes.delete(fn); };
     },
   };
-}
-
-export function lerCacheMercado(storage: Storage, agora: number) {
-  const cache = parseMercado(decodificar(storage.getItem(mercado)), agora);
-  if (!cache) storage.removeItem(mercado);
-  return cache;
-}
-export function salvarCacheMercado(storage: Storage, cache: CacheMercado, agora: number) {
-  const valido = parseMercado(cache, agora);
-  if (valido) storage.setItem(mercado, JSON.stringify(valido));
 }

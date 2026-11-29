@@ -1,7 +1,7 @@
 import { ehDataIso } from "../shared/dates";
-import { categoriaValida } from "./categories";
+import { categoriaDeInvestimentoValida, CORES_DO_CARTAO, categoriaValida } from "./categories";
 import { ordenarPorData } from "./operations";
-import type { Cartao, CorCartao, Investimento, Meta, Movimentacao } from "./types";
+import type { Cartao, CorDoCartao, Investimento, Meta, Movimentacao } from "./types";
 
 function objeto(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -30,13 +30,12 @@ function lista<T>(valor: unknown, ler: (v: unknown) => T | null, chave: (item: T
   return itens;
 }
 
-const cores: readonly CorCartao[] = ["roxo", "laranja", "verde", "azul", "vermelho", "grafite"];
 function cartao(v: unknown): Cartao | null {
   if (!objeto(v)) return null;
   const { id, nome, limite, fechamentoDia, vencimentoDia, cor } = v;
   if (!texto(id) || !texto(nome) || !positivo(limite) || !inteiro(fechamentoDia, 31) ||
-      !inteiro(vencimentoDia, 31) || !cores.some(c => c === cor)) return null;
-  return { id, nome, limite, fechamentoDia, vencimentoDia, cor: cor as CorCartao };
+      !inteiro(vencimentoDia, 31) || !CORES_DO_CARTAO.some(c => c === cor)) return null;
+  return { id, nome, limite, fechamentoDia, vencimentoDia, cor: cor as CorDoCartao };
 }
 
 function movimentacao(v: unknown): Movimentacao | null {
@@ -69,31 +68,15 @@ export function parseInvestimentos(v: unknown) {
   return lista<Investimento>(v, item => {
     if (!objeto(item)) return null;
     const { id, nome, categoria, operacao, valor, data: dia, idx, pct } = item;
-    if (!texto(id) || !texto(nome) || !texto(categoria) || !positivo(valor) || !data(dia) ||
+    if (!texto(id) || !texto(nome) || !texto(categoria) || !categoriaDeInvestimentoValida(categoria) || !positivo(valor) || !data(dia) ||
         (operacao !== "aporte" && operacao !== "resgate") ||
         (idx != null && idx !== "selic" && idx !== "cdi") || (pct != null && !positivo(pct))) return null;
-    return { id, nome, categoria, operacao, valor, data: dia, idx: idx ?? null, ...(positivo(pct) ? { pct } : {}) };
+    return { id, nome, categoria, operacao, valor, data: dia, idx: idx ?? null, pct: positivo(pct) ? pct : 100 };
   }, i => i.id);
 }
 export function parseMetas(v: unknown) {
-  return lista<Meta>(v, m => objeto(m) && texto(m.categoria) && positivo(m.valor)
+  return lista<Meta>(v, m => objeto(m) && texto(m.categoria) && categoriaDeInvestimentoValida(m.categoria) && positivo(m.valor)
     ? { categoria: m.categoria, valor: m.valor } : null, m => m.categoria);
 }
 
 export const parseTema = (v: unknown) => v === "light" || v === "dark" ? v : null;
-
-export type CacheMercado = { em: number; dados: Record<string, { v: number; data?: string; var?: number }> };
-export function parseMercado(v: unknown, agora: number): CacheMercado | null {
-  if (!objeto(v) || !numero(v.em) || v.em > agora || agora - v.em >= 3_600_000 || !objeto(v.dados)) return null;
-  const dados: CacheMercado["dados"] = {};
-  for (const nome of ["selic", "cdi", "ipca", "usd", "eur", "btc"]) {
-    const indicador = v.dados[nome];
-    if (!objeto(indicador) || !numero(indicador.v)) continue;
-    if (indicador.var != null && !numero(indicador.var)) continue;
-    if (indicador.data != null && (typeof indicador.data !== "string" ||
-        !data(indicador.data.split("/").reverse().join("-")))) continue;
-    dados[nome] = { v: indicador.v, ...(texto(indicador.data) ? { data: indicador.data } : {}),
-      ...(numero(indicador.var) ? { var: indicador.var } : {}) };
-  }
-  return Object.keys(dados).length ? { em: v.em, dados } : null;
-}
