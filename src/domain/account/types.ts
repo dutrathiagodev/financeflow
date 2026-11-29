@@ -87,3 +87,32 @@ export type CodigoDeErro =
   | "data-invalida";
 
 export type ErrosDoFormulario = Partial<Record<CampoDoFormulario, CodigoDeErro>>;
+
+/** O que a pessoa digitou no formulario de investimento, ainda sem validar. */
+export type RascunhoInvestimento = {
+  nome: string;
+  categoria: string;
+  operacao: OperacaoDeInvestimento;
+  valor: string;
+  data: string;
+  /** "" = nao acompanhar nenhum indice. */
+  idx: IndiceDeReferencia | "";
+  /** Percentual do indice digitado; vazio vale 100. */
+  pct: string;
+};
+
+export type CampoDoFormularioDeInvestimento = "nome" | "categoria" | "valor" | "data" | "pct";
+
+/** Codigos de erro de RF12/RF13/RN08. O texto mostrado fica em src/content. */
+export type CodigoDeErroDeInvestimento =
+  | "nome-vazio"
+  | "categoria-invalida"
+  | "valor-invalido"
+  | "data-ausente"
+  | "data-invalida"
+  | "percentual-invalido"
+  | "resgate-acima-do-investido";
+
+export type ErrosDoFormularioDeInvestimento = Partial<
+  Record<CampoDoFormularioDeInvestimento, CodigoDeErroDeInvestimento>
+>;
