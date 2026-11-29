@@ -20,7 +20,7 @@ export function GoalProgress({ progresso: p, onRemover }: GoalProgressProps) {
           <b>{p.pct}%</b>
           <IconButton
             aria-label={textos.remover(p.categoria)}
-            className="size-9"
+            className="size-11"
             onClick={() => onRemover(p.categoria)}
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 fill-none stroke-current" strokeWidth="1.9">

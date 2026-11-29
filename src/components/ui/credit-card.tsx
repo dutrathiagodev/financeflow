@@ -122,7 +122,7 @@ export function CreditCard({
         />
         <div className="absolute bottom-1.5 left-3 z-10 grid leading-tight">
           <b className="font-display text-[1.12rem] font-bold text-white">{nome}</b>
-          <span className="text-[0.82rem] text-creme/70">{detalhe}</span>
+          <span className="text-[0.875rem] text-creme/70">{detalhe}</span>
         </div>
       </div>
       <div className={cn("grid gap-[9px] px-2.5", compacto ? "py-3" : "py-3.5")}>
@@ -139,7 +139,7 @@ export function CreditCard({
             style={{ width: `${uso}%` }}
           />
         </div>
-        <div className="flex flex-wrap justify-between gap-2 text-[0.85rem] text-creme/70">
+        <div className="flex flex-wrap justify-between gap-2 text-[0.875rem] text-creme/70">
           <span>{disponivel}</span>
           <span>{limiteTexto}</span>
         </div>

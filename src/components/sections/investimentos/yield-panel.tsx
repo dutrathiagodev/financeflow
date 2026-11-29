@@ -32,7 +32,7 @@ export function YieldPanel({ itens, totais }: YieldPanelProps) {
           <div
             aria-hidden="true"
             className={cn(
-              "hidden gap-x-4 border-b-2 border-tinta px-1 pb-2 text-[0.82rem] font-semibold text-muted lg:grid",
+              "hidden gap-x-4 border-b-2 border-tinta px-1 pb-2 text-[0.875rem] font-semibold text-muted lg:grid",
               COLUNAS_DO_RENDIMENTO,
             )}
           >
@@ -63,7 +63,7 @@ export function YieldPanel({ itens, totais }: YieldPanelProps) {
           </div>
         </>
       )}
-      <p className="mt-4 text-[0.8rem] text-muted">
+      <p className="mt-4 text-[0.875rem] text-muted">
         {textos.aviso}
         {semTaxa ? ` ${textos.avisoSemTaxa}` : ""}
       </p>

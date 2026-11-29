@@ -43,7 +43,7 @@ export function TransactionFilters({
     >
       <div className="col-span-2 mb-3.5 lg:col-span-1">
         {/* O nome acessivel do grupo e a legenda do fieldset; este texto so alinha com os campos. */}
-        <span aria-hidden="true" className="mb-[5px] block text-[0.85rem] font-semibold">
+        <span aria-hidden="true" className="mb-[5px] block text-[0.875rem] font-semibold">
           {textos.tipo}
         </span>
         <SegmentedControl

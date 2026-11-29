@@ -57,7 +57,7 @@ export function CardDialog({ onSalvar }: { onSalvar: (c: Cartao) => void }) {
           <div className="flex flex-wrap gap-3">
             {CORES_DO_CARTAO.map(opcao => <label key={opcao} title={opcao} className="cursor-pointer">
               <input className="peer sr-only" type="radio" name="paleta" value={opcao} aria-label={opcao} checked={opcao === cor} onChange={() => setCor(opcao)} />
-              <span className={`block size-8 rounded-full peer-checked:ring-2 peer-checked:ring-tinta peer-checked:ring-offset-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 ${cores[opcao]}`} />
+              <span className={`block size-11 rounded-full peer-checked:ring-2 peer-checked:ring-tinta peer-checked:ring-offset-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 ${cores[opcao]}`} />
             </label>)}
           </div>
           {erros.cor && <p id={prefixo+"-paleta"} role="alert">{erros.cor}</p>}

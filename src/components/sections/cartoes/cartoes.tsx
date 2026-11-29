@@ -46,7 +46,7 @@ export function Cartoes() {
           fatura={ciclo ? formatarReais(ciclo.fatura) : "—"} usoDoLimite={ciclo?.uso ?? 0}
           rotuloDoLimite={`Limite usado de ${c.nome}`} limiteTexto={`${ciclo?.uso ?? 0}% do limite`}
           disponivel={<>Disponível <b className="text-white">{ciclo ? formatarReais(ciclo.disponivel) : "—"}</b></>}>
-          <div className="flex flex-wrap justify-between gap-2 text-[0.85rem] text-creme/70">
+          <div className="flex flex-wrap justify-between gap-2 text-[0.875rem] text-creme/70">
             <span>Limite {formatarReais(c.limite)}</span><span>Fecha dia {c.fechamentoDia} · vence dia {c.vencimentoDia}</span>
           </div>
           {confirmarCartao === c.id ? (
@@ -58,7 +58,7 @@ export function Cartoes() {
               </div>
             </div>
           ) : (
-            <button type="button" className="min-h-11 w-fit cursor-pointer text-[0.85rem] text-creme/70 underline underline-offset-2 hover:text-white"
+            <button type="button" className="min-h-11 w-fit cursor-pointer text-[0.875rem] text-creme/70 underline underline-offset-2 hover:text-white"
               aria-label={`Remover cartão ${c.nome}`} onClick={() => setConfirmarCartao(c.id)}>Remover cartão</button>
           )}
         </CreditCard>;
@@ -71,7 +71,7 @@ export function Cartoes() {
       {compras.some(m => !m.cartaoId) && <option value="sem">Sem cartão</option>}
     </Select>}>
       {visiveis.length ? <>
-        <div aria-hidden="true" className="hidden grid-cols-[minmax(0,2.3fr)_minmax(0,1fr)_88px_minmax(0,1fr)_minmax(0,1.1fr)_44px] gap-x-4 border-b-2 border-tinta px-1 pb-2 text-[0.82rem] font-semibold text-muted lg:grid">
+        <div aria-hidden="true" className="hidden grid-cols-[minmax(0,2.3fr)_minmax(0,1fr)_88px_minmax(0,1fr)_minmax(0,1.1fr)_44px] gap-x-4 border-b-2 border-tinta px-1 pb-2 text-[0.875rem] font-semibold text-muted lg:grid">
           <span>Descrição</span><span>Categoria</span><span>Data</span><span>Cartão</span><span className="text-right">Valor</span>
         </div>
         <ul>{visiveis.map(m => <TransactionItem key={m.id} movimentacao={m}

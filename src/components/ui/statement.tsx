@@ -19,7 +19,7 @@ type StatementLineProps = {
 
 const kinds: Record<StatementLineKind, string> = {
   linha: "border-b border-regua py-[9px]",
-  apoio: "-mt-[3px] pb-[9px] text-[0.82rem]",
+  apoio: "-mt-[3px] pb-[9px] text-[0.875rem]",
   total: "border-t border-tinta pt-[11px]",
   final: "border-t-4 border-double border-tinta pt-[11px]",
 };

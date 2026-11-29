@@ -67,7 +67,7 @@ export function TransactionList({
               {/* Cabecalho so no computador; cada linha ja se explica sozinha para o leitor de tela. */}
               <div
                 aria-hidden="true"
-                className="hidden grid-cols-[minmax(0,2.3fr)_minmax(0,1fr)_88px_minmax(0,1fr)_minmax(0,1.1fr)_44px] gap-x-4 border-b-2 border-tinta px-1 pb-2 text-[0.82rem] font-semibold text-muted lg:grid"
+                className="hidden grid-cols-[minmax(0,2.3fr)_minmax(0,1fr)_88px_minmax(0,1fr)_minmax(0,1.1fr)_44px] gap-x-4 border-b-2 border-tinta px-1 pb-2 text-[0.875rem] font-semibold text-muted lg:grid"
               >
                 <span>{textos.colunas.descricao}</span>
                 <span>{textos.colunas.categoria}</span>
