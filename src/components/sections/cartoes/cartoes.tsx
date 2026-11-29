@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useInstallmentDeletion } from "@/components/data/installment-deletion";
 import { useAccount } from "@/application/hooks/use-account";
 import { useTransactions } from "@/application/hooks/use-transactions";
 import { Button } from "@/components/ui/button";
@@ -15,10 +16,12 @@ import { formatarData, formatarReais } from "@/lib/format";
 import { CardDialog } from "./card-dialog";
 
 export function Cartoes() {
+  const { solicitar, confirmacao } = useInstallmentDeletion();
   const { conta, atualizar } = useAccount();
-  const { hoje, excluir, exclusaoPendente, desfazerExclusao, confirmarExclusao } = useTransactions();
+  const { hoje, exclusaoPendente, desfazerExclusao, confirmarExclusao } = useTransactions();
   const [filtro, setFiltro] = useState("todos");
   const [confirmarCartao, setConfirmarCartao] = useState<string | null>(null);
+  const faturas = useMemo(() => new Map(conta.cartoes.map(c => [c.id, hoje ? faturaAberta(c, conta.movimentacoes, hoje) : null])), [conta.cartoes, conta.movimentacoes, hoje]);
   const compras = conta.movimentacoes.filter(m => m.tipo === "despesa" && m.pagamento === "cartao");
   const selecionado = conta.cartoes.some(c => c.id === filtro) || filtro === "sem" ? filtro : "todos";
   const visiveis = compras.filter(m => selecionado === "todos" || (m.cartaoId ?? "sem") === selecionado);
@@ -37,7 +40,7 @@ export function Cartoes() {
     </div>
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {conta.cartoes.map(c => {
-        const ciclo = hoje ? faturaAberta(c, conta.movimentacoes, hoje) : null;
+        const ciclo = faturas.get(c.id);
         return <CreditCard key={c.id} nome={c.nome} cor={c.cor}
           detalhe={ciclo ? `fatura aberta · vence ${formatarData(ciclo.vence).slice(0,5)}` : "fatura aberta"}
           fatura={ciclo ? formatarReais(ciclo.fatura) : "—"} usoDoLimite={ciclo?.uso ?? 0}
@@ -72,9 +75,10 @@ export function Cartoes() {
           <span>Descrição</span><span>Categoria</span><span>Data</span><span>Cartão</span><span className="text-right">Valor</span>
         </div>
         <ul>{visiveis.map(m => <TransactionItem key={m.id} movimentacao={m}
-          nomeCartao={conta.cartoes.find(c => c.id === m.cartaoId)?.nome ?? "Sem cartão"} hoje={hoje} onExcluir={excluir} />)}</ul>
+          nomeCartao={conta.cartoes.find(c => c.id === m.cartaoId)?.nome ?? "Sem cartão"} hoje={hoje} onExcluir={solicitar} />)}</ul>
       </> : <p className="py-6 text-center text-muted">Nenhuma compra neste filtro. Registre uma despesa em Lançamentos e escolha o cartão.</p>}
     </Card>
+    {confirmacao}
     {exclusaoPendente && <Notice key={exclusaoPendente} mensagem="Compra excluída." acaoTexto="Desfazer" onAcao={desfazerExclusao} onFechar={confirmarExclusao} />}
   </div>;
 }

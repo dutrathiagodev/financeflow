@@ -1,3 +1,4 @@
+import { dividirEmParcelas } from "../shared/money";
 import { novoId } from "../shared/id";
 import { dataDaParcela } from "./cards";
 import type { Cartao } from "./types";
@@ -6,7 +7,7 @@ import type { ErrosDoFormulario, Movimentacao, RascunhoMovimentacao } from "./ty
 import { validarMovimentacao } from "./validation";
 
 /** Da mais recente para a mais antiga; em empate de data, a adicionada por ultimo fica em cima. */
-export function ordenarPorData(lista: readonly Movimentacao[]): Movimentacao[] {
+export function ordenarPorData<T extends { data: string }>(lista: readonly T[]): T[] {
   return lista
     .map((m, indice) => ({ m, indice }))
     .sort((a, b) => (a.m.data === b.m.data ? a.indice - b.indice : a.m.data < b.m.data ? 1 : -1))
@@ -25,16 +26,16 @@ export function adicionarMovimentacao(
   const n = rascunho.parcelas ?? 1;
   const cartao = cartoes.find(c => c.id === rascunho.cartaoId);
   if (rascunho.cartaoId && (!cartao || rascunho.tipo !== "despesa")) return falha({ pagamento: "cartao-invalido" });
-  const centavos = Math.round(validada.valor.valor * 100);
-  if (!Number.isInteger(n) || n < 1 || n > 12 || n > centavos || (n > 1 && !cartao)) {
-    return falha({ parcelas: "parcelas-invalidas" });
-  }
+  if (n !== 1 && !cartao) return falha({ parcelas: "parcelas-invalidas" });
   if (!cartao) return ok(ordenarPorData([{ id: gerarId(), ...validada.valor }, ...lista]));
-  const parcelas = Array.from({ length: n }, (_, i): Movimentacao => ({
+  const divisao = dividirEmParcelas(validada.valor.valor, n);
+  if (!divisao.ok || divisao.valor.some(valor => valor <= 0)) return falha({ parcelas: "parcelas-invalidas" });
+  const grupo = n > 1 ? gerarId() : undefined;
+  const parcelas = divisao.valor.map((valor, i): Movimentacao => ({
     ...validada.valor, id: gerarId(), pagamento: "cartao", cartaoId: cartao.id,
     data: dataDaParcela(rascunho.data, i, cartao.fechamentoDia),
-    valor: (Math.floor(centavos / n) + (i < centavos % n ? 1 : 0)) / 100,
-    ...(n > 1 ? { parcela: { atual: i + 1, total: n } } : {}),
+    valor,
+    ...(n > 1 ? { parcela: { atual: i + 1, total: n, grupo } } : {}),
   }));
   return ok(ordenarPorData([...parcelas, ...lista]));
 }

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Hanken_Grotesk } from "next/font/google";
-import { AccountProvider } from "@/components/data/account-provider";
+import { TransactionsProvider } from "@/application/hooks/transactions-provider";
 import { AppShell } from "@/components/layout/app-shell";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { site } from "@/content/brand";
@@ -55,7 +55,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
-          <AccountProvider><AppShell>{children}</AppShell></AccountProvider>
+          <TransactionsProvider>
+            <AppShell>{children}</AppShell>
+          </TransactionsProvider>
         </ThemeProvider>
       </body>
     </html>
