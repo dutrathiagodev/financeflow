@@ -34,9 +34,14 @@ export function totaisDoPortfolio(lista: readonly Investimento[]): TotaisDoPortf
   return { aportes, resgates, investido: subtrair(aportes, resgates) };
 }
 
-/** Quanto esta investido num investimento (aportes - resgates dele), achado pelo nome. */
-export function investidoEm(lista: readonly Investimento[], nome: string): number {
-  return totaisDoPortfolio(lista.filter((i) => mesmoInvestimento(i.nome, nome))).investido;
+/**
+ * Quanto esta investido num investimento (aportes - resgates dele), achado pelo nome.
+ * Com `categoria`, conta so o que esta naquela categoria: o mesmo nome pode existir em duas.
+ */
+export function investidoEm(lista: readonly Investimento[], nome: string, categoria?: string): number {
+  return totaisDoPortfolio(
+    lista.filter((i) => mesmoInvestimento(i.nome, nome) && (categoria === undefined || i.categoria === categoria)),
+  ).investido;
 }
 
 /** Nomes dos investimentos ja registrados, sem repetir (maiusculas e espacos nao contam). */
@@ -54,7 +59,8 @@ const PCT_MAXIMO = 1000;
 
 /**
  * RF12 e RF13: nome obrigatorio, categoria da lista, valor maior que zero e data real.
- * RN08: um resgate maior que o investido naquele investimento nao passa (erro no campo valor).
+ * RN08: um resgate maior que o investido naquele investimento, naquela categoria, nao passa
+ * (erro no campo valor). Assim nenhuma categoria fica negativa e o total bate com a divisao.
  * Funcao pura: devolve o investimento limpo ou um codigo de erro por campo.
  */
 export function validarInvestimento(
@@ -72,7 +78,7 @@ export function validarInvestimento(
 
   const valor = lerValor(rascunho.valor);
   if (valor === null || valor <= 0) erros.valor = "valor-invalido";
-  else if (rascunho.operacao === "resgate" && nome !== "" && valor > investidoEm(lista, nome)) {
+  else if (rascunho.operacao === "resgate" && nome !== "" && valor > investidoEm(lista, nome, rascunho.categoria)) {
     erros.valor = "resgate-acima-do-investido";
   }
 
