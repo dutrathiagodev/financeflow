@@ -14,7 +14,6 @@ type SheetProps = {
   /** Texto do botao de fechar (ex.: "Fechar"). Vem de fora. */
   rotuloFechar: string;
   children: ReactNode;
-  modal?: boolean;
   className?: string;
 };
 
@@ -24,7 +23,7 @@ type SheetProps = {
  * Fecha com Esc, toque no fundo ou botao voltar do celular. O foco entra na gaveta, fica preso
  * nela (Tab e Shift+Tab dao a volta) e volta ao botao que a abriu quando ela fecha.
  */
-export function Sheet({ aberto, onFechar, titulo, rotuloFechar, children, modal = false, className }: SheetProps) {
+export function Sheet({ aberto, onFechar, titulo, rotuloFechar, children, className }: SheetProps) {
   const painel = useRef<HTMLDivElement>(null);
   // O efeito nao pode recomecar so porque a tela passou outra funcao: so o `aberto` o reinicia.
   const aoFechar = useRef(onFechar);
@@ -98,11 +97,10 @@ export function Sheet({ aberto, onFechar, titulo, rotuloFechar, children, modal 
     };
   }, [aberto]);
 
-  if (modal && !aberto) return null;
   return (
     <div
       className={cn(
-        modal ? "fixed inset-0 z-60 flex items-end bg-escuro/60 lg:items-center lg:justify-center" : aberto
+        aberto
           ? "max-lg:fixed max-lg:inset-0 max-lg:z-60 max-lg:flex max-lg:items-end max-lg:bg-escuro/60"
           : "max-lg:hidden",
         className,
@@ -117,13 +115,13 @@ export function Sheet({ aberto, onFechar, titulo, rotuloFechar, children, modal 
         role={aberto ? "dialog" : undefined}
         aria-modal={aberto ? true : undefined}
         aria-label={aberto ? titulo : undefined}
-        className={modal ? "relative max-h-[92dvh] w-full overflow-auto rounded-t-base border border-regua-forte bg-painel p-[22px] pb-[calc(22px+env(safe-area-inset-bottom))] lg:max-w-[440px] lg:rounded-base lg:p-6" : "relative w-full outline-none max-lg:max-h-[92vh] max-lg:overflow-auto max-lg:rounded-t-base max-lg:bg-fundo max-lg:p-3 max-lg:pb-[calc(12px+env(safe-area-inset-bottom))]"}
+        className="relative w-full outline-none max-lg:max-h-[92vh] max-lg:overflow-auto max-lg:rounded-t-base max-lg:bg-fundo max-lg:p-3 max-lg:pb-[calc(12px+env(safe-area-inset-bottom))]"
       >
         <button
           type="button"
           onClick={onFechar}
           aria-label={rotuloFechar}
-          className={cn("absolute right-6 top-[18px] z-10 grid size-11 place-items-center rounded-base border border-regua-forte bg-transparent text-tinta", !modal && "lg:hidden")}
+          className="absolute right-6 top-[18px] z-10 grid size-11 place-items-center rounded-base border border-regua-forte bg-transparent text-tinta lg:hidden"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[18px] fill-none stroke-current" strokeWidth="1.9">
             <path d="M18 6 6 18" />
