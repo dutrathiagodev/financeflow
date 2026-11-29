@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils";
 
 type TransactionItemProps = {
   movimentacao: Movimentacao;
-  nomeCartao?: string;
   /** Hoje ("AAAA-MM-DD"); decide se a parcela ainda e "agendada". Vazio antes de montar. */
   hoje: string;
   /** Chamado com o id quando a pessoa toca na lixeira (RF04). */
@@ -25,10 +24,10 @@ const tipos = {
  * Uma linha da lista (RF03). No computador: descricao, categoria, data, pagamento e valor em
  * colunas. No celular: descricao e valor em cima, e os detalhes numa linha de apoio embaixo.
  */
-export function TransactionItem({ movimentacao: m, hoje, nomeCartao, onExcluir }: TransactionItemProps) {
+export function TransactionItem({ movimentacao: m, hoje, onExcluir }: TransactionItemProps) {
   const tipo = tipos[m.tipo];
   const agendada = hoje !== "" && !contaNosTotais(m, hoje);
-  const pagamento = m.pagamento === "cartao" ? nomeCartao ?? lista.pagamento.cartao : lista.pagamento.avista;
+  const pagamento = lista.pagamento[m.pagamento ?? "avista"];
 
   return (
     <li className="grid grid-cols-[minmax(0,1fr)_auto_44px] items-center gap-x-3 border-b border-regua px-1 py-1.5 text-[0.93rem] hover:bg-hover lg:grid-cols-[minmax(0,2.3fr)_minmax(0,1fr)_88px_minmax(0,1fr)_minmax(0,1.1fr)_44px] lg:gap-x-4">

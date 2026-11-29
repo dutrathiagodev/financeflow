@@ -1,57 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arredondar, dividirEmParcelas, lerValor, somar, subtrair } from "./money";
-
-describe("subtrair", () => {
-  it("nao acumula erro de ponto flutuante", () => {
-    expect(0.3 - 0.1).not.toBe(0.2);
-    expect(subtrair(0.3, 0.1)).toBe(0.2);
-    expect(subtrair(10, 12.5)).toBe(-2.5);
-  });
-});
-
-describe("dividirEmParcelas (RN12)", () => {
-  function parcelas(total: number, n: number): number[] {
-    const r = dividirEmParcelas(total, n);
-    if (!r.ok) throw new Error(r.erro);
-    return r.valor;
-  }
-
-  it("R$ 100,00 / 3 soma exatamente R$ 100,00", () => {
-    const p = parcelas(100, 3);
-    expect(p).toEqual([33.34, 33.33, 33.33]);
-    expect(somar(...p)).toBe(100);
-  });
-
-  it("divisao exata fica igual", () => {
-    expect(parcelas(90, 3)).toEqual([30, 30, 30]);
-    expect(parcelas(50, 1)).toEqual([50]);
-  });
-
-  it("a soma sempre bate, de 1x a 12x, para valores quebrados", () => {
-    for (const total of [0.01, 0.05, 1, 99.99, 100, 1234.56, 3333.33]) {
-      for (let n = 1; n <= 12; n++) {
-        expect(somar(...parcelas(total, n))).toBe(total);
-      }
-    }
-  });
-
-  it("nenhuma parcela difere de outra em mais de 1 centavo", () => {
-    const p = parcelas(100, 7);
-    expect(Math.max(...p) - Math.min(...p)).toBeLessThanOrEqual(0.01 + Number.EPSILON);
-  });
-
-  it("rejeita valor invalido", () => {
-    for (const v of [0, -5, Number.NaN, Number.POSITIVE_INFINITY]) {
-      expect(dividirEmParcelas(v, 3)).toEqual({ ok: false, erro: "valor-invalido" });
-    }
-  });
-
-  it("rejeita quantidade fora de 1 a 12", () => {
-    for (const n of [0, -1, 13, 2.5, Number.NaN]) {
-      expect(dividirEmParcelas(100, n)).toEqual({ ok: false, erro: "parcelas-invalidas" });
-    }
-  });
-});
+import { arredondar, lerValor, somar } from "./money";
 
 describe("arredondar", () => {
   it("arredonda a centavos", () => {

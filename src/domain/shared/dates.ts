@@ -22,13 +22,3 @@ export function ehDataIso(texto: string): boolean {
 export function mesDe(data: string): string {
   return data.slice(0, 7);
 }
-
-/** Compara duas datas ISO: negativo se a vem antes, positivo se vem depois, 0 se iguais. */
-export function compararDatas(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
-}
-
-/** As duas datas caem no mesmo mes e ano? */
-export function mesmoMes(a: string, b: string): boolean {
-  return mesDe(a) === mesDe(b);
-}

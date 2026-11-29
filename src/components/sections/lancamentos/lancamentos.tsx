@@ -1,8 +1,6 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { useInstallmentDeletion } from "@/components/data/installment-deletion";
-import { useAccount } from "@/application/hooks/use-account";
 import { useMonthStrip } from "@/application/hooks/use-month-strip";
 import { useTransactionFilters } from "@/application/hooks/use-transaction-filters";
 import { useTransactions } from "@/application/hooks/use-transactions";
@@ -18,13 +16,12 @@ import { TransactionList } from "./transaction-list";
 
 /** Tela Lancamentos: totais, formulario e lista de movimentacoes. */
 export function Lancamentos() {
-  const { solicitar, confirmacao } = useInstallmentDeletion();
-  const { conta } = useAccount();
   const {
     movimentacoes,
     resumo,
     hoje,
     adicionar,
+    excluir,
     exclusaoPendente,
     desfazerExclusao,
     confirmarExclusao,
@@ -75,7 +72,6 @@ export function Lancamentos() {
         <TransactionList
           movimentacoes={filtragem.filtradas}
           total={movimentacoes.length}
-          cartoes={conta.cartoes}
           hoje={hoje}
           filtros={
             <TransactionFilters
@@ -92,7 +88,7 @@ export function Lancamentos() {
           onLimparFiltros={filtragem.limpar}
           onExcluir={(id) => {
             setAviso(null);
-            solicitar(id);
+            excluir(id);
           }}
         />
       </div>
@@ -103,8 +99,7 @@ export function Lancamentos() {
         </svg>
         {formulario.abrirNoCelular}
       </FloatingButton>
-      {confirmacao}
-    {exclusaoPendente ? (
+      {exclusaoPendente ? (
         // key: cada exclusao reinicia os 4,5 s, mesmo com o texto igual ao da anterior.
         <Notice
           key={exclusaoPendente}

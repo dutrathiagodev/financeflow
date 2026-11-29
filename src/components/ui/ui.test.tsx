@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Button } from "./button";
 import { Card } from "./card";
 import { CreditCard } from "./credit-card";
-import { Field, Input, Select, SelectOptions } from "./field";
+import { Field, Input } from "./field";
 import { FloatingButton } from "./floating-button";
 import { SegmentedControl } from "./segmented-control";
 import { Sheet } from "./sheet";
@@ -26,27 +26,6 @@ describe("Button", () => {
     const out = html(<Button variant="primary">Ok</Button>);
     expect(out).toContain("bg-primario");
     expect(out).toContain("text-primario-texto");
-  });
-});
-
-describe("SelectOptions", () => {
-  it("gera uma option por valor, usando o valor como texto", () => {
-    const out = html(
-      <Select>
-        <SelectOptions valores={["a", "b"]} />
-      </Select>,
-    );
-    expect(out).toContain('<option value="a">a</option>');
-    expect(out).toContain('<option value="b">b</option>');
-  });
-
-  it("aceita um rotulo para o texto mostrado", () => {
-    const out = html(
-      <Select>
-        <SelectOptions valores={["2026-11"]} rotulo={(v) => `Mes ${v}`} />
-      </Select>,
-    );
-    expect(out).toContain('<option value="2026-11">Mes 2026-11</option>');
   });
 });
 
