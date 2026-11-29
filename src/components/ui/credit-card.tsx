@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export type CreditCardColor = "roxo" | "laranja" | "verde" | "azul" | "vermelho" | "grafite";
@@ -48,7 +49,8 @@ type CreditCardProps = {
   /** Nome acessivel da barra de limite (texto vem de fora; ui nao tem texto de negocio). */
   rotuloDoLimite: string;
   /** Texto abaixo da barra, ja formatado (ex.: "Disponível R$ 2.500,00"). */
-  disponivel: string;
+  disponivel: ReactNode;
+  children?: ReactNode;
   /** Texto da direita abaixo da barra (ex.: "0% do limite"). */
   limiteTexto: string;
   /** Versao compacta usada no painel. */
@@ -81,6 +83,7 @@ export function CreditCard({
   rotuloDoLimite,
   disponivel,
   limiteTexto,
+  children,
   compacto = false,
   className,
 }: CreditCardProps) {
@@ -140,6 +143,7 @@ export function CreditCard({
           <span>{disponivel}</span>
           <span>{limiteTexto}</span>
         </div>
+        {children}
       </div>
     </article>
   );

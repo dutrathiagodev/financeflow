@@ -61,6 +61,18 @@ export const resumo = {
   gastou: (percentual: number) => `Você gastou ${percentual}% do que recebeu.`,
 } as const;
 
+export const faixaDoMes = {
+  rotulo: "Faixa do mês",
+  mesAnterior: "Mês anterior",
+  proximoMes: "Próximo mês",
+  mesAtual: "Voltar ao mês atual",
+  saldoAnterior: "Saldo anterior",
+  receitas: "Receitas do mês",
+  despesas: "Despesas do mês",
+  sobra: "Sobra do mês",
+  saldoNoFim: "Saldo no fim do mês",
+} as const;
+
 export const formulario = {
   titulo: "Nova movimentação",
   /** Botao flutuante no celular. */
@@ -82,6 +94,8 @@ export const formulario = {
 // Chaves = codigos de erro de src/domain/account/types.ts (CodigoDeErro). O formulario indexa este
 // objeto com esse tipo, entao o TypeScript acusa se faltar uma mensagem.
 export const errosDoFormulario = {
+  "cartao-invalido": "Escolha um cartão disponível para esta despesa.",
+  "parcelas-invalidas": "Escolha de 1 a 12 parcelas, com pelo menos um centavo em cada.",
   "descricao-vazia": "Informe uma descrição, por exemplo \"Almoço\".",
   "valor-invalido": "Informe um valor maior que zero.",
   "categoria-invalida": "Escolha uma categoria da lista.",

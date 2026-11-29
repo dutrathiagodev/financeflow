@@ -113,11 +113,15 @@ export function lerCacheDeMercado(texto: string | null): CacheDeMercado | null {
   const dados: DadosDeMercado = {};
   for (const chave of ["selic", "cdi", "ipca"] as const) {
     const valor = bruto.dados[chave];
-    if (taxaValida(valor)) dados[chave] = valor;
+    const taxa = eObjeto(valor) && "v" in valor && !("valor" in valor)
+      ? { valor: valor.v, data: lerDataDoBanco(valor.data) } : valor;
+    if (taxaValida(taxa)) dados[chave] = taxa;
   }
   for (const chave of ["usd", "eur", "btc"] as const) {
     const valor = bruto.dados[chave];
-    if (cotacaoValida(valor)) dados[chave] = valor;
+    const cotacao = eObjeto(valor) && "v" in valor && !("valor" in valor)
+      ? { valor: valor.v, variacao: valor.var ?? null } : valor;
+    if (cotacaoValida(cotacao)) dados[chave] = cotacao;
   }
   return Object.keys(dados).length === 0 ? null : { dados, em };
 }
