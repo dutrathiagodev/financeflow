@@ -10,6 +10,7 @@ import { FloatingButton } from "@/components/ui/floating-button";
 import { Notice } from "@/components/ui/notice";
 import { Sheet } from "@/components/ui/sheet";
 import { formulario, lista } from "@/content/lancamentos";
+import { IncomeExpenseChart } from "@/components/sections/graficos/income-expense-chart";
 import { MonthStrip } from "./month-strip";
 import { MovementForm } from "./movement-form";
 import { SummaryStrip } from "./summary-strip";
@@ -51,6 +52,9 @@ export function Lancamentos() {
           onVoltarParaAtual={faixaMes.voltarParaAtual}
         />
       ) : null}
+      <div className="mt-4">
+        <IncomeExpenseChart movimentacoes={movimentacoes} hoje={hoje} />
+      </div>
       {/* Computador: formulario a esquerda e lista a direita. Celular: so a lista, formulario em gaveta. */}
       <div className="mt-4 lg:grid lg:grid-cols-[330px_minmax(0,1fr)] lg:items-start lg:gap-4">
         <Sheet
