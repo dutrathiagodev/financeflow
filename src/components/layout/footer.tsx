@@ -11,7 +11,7 @@ type FooterProps = {
 /** Rodape com o aviso de privacidade e o botao de restaurar. Reserva espaco para a barra inferior. */
 export function Footer({ onRestaurar }: FooterProps) {
   return (
-    <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-regua px-4 py-4 text-[0.82rem] text-muted max-lg:pb-[calc(88px+env(safe-area-inset-bottom))] lg:px-8">
+    <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-regua px-4 py-4 text-[0.875rem] text-muted max-lg:pb-[calc(88px+env(safe-area-inset-bottom))] lg:px-8">
       <p>{rodape.aviso}</p>
       <button
         type="button"

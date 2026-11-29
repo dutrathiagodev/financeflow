@@ -87,7 +87,7 @@ export function MarketPanel({ estado, carregando, onAtualizar }: MarketPanelProp
           {aviso}
         </p>
       ) : null}
-      <p className="mt-3 text-[0.8rem] text-muted">{textos.fonte}</p>
+      <p className="mt-3 text-[0.875rem] text-muted">{textos.fonte}</p>
     </Card>
   );
 }

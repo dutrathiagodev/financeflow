@@ -42,7 +42,7 @@ export function InvestmentItem({ investimento: i }: InvestmentItemProps) {
       </span>
 
       {/* Celular: os detalhes que somem das colunas descem para uma linha de apoio. */}
-      <p className="col-span-2 -mt-1.5 pb-1.5 pl-5 text-[0.8rem] text-muted lg:hidden">
+      <p className="col-span-2 -mt-1.5 pb-1.5 pl-5 text-[0.875rem] text-muted lg:hidden">
         {i.categoria} · {formatarData(i.data)}
       </p>
     </li>
