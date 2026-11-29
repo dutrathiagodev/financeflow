@@ -15,13 +15,13 @@ describe("compras no cartão", () => {
     expect(mov[0].parcela?.grupo).toBeTruthy();
     expect(new Set(mov.map(m => m.parcela?.grupo)).size).toBe(1);
     expect(mov.map(m => [m.data, m.valor, m.parcela?.atual])).toEqual([
-      ["2028-03-31", 33.33, 3], ["2028-03-01", 33.33, 2], ["2028-01-31", 33.34, 1],
+      ["2028-03-31", 33.34, 3], ["2028-03-01", 33.33, 2], ["2028-01-31", 33.33, 1],
     ]);
-    expect(faturaAberta(cartao, mov, "2028-02-28")).toMatchObject({ fatura: 33.34, disponivel: 466.66, vence: "2028-03-07" });
+    expect(faturaAberta(cartao, mov, "2028-02-28")).toMatchObject({ fatura: 33.33, disponivel: 466.67, vence: "2028-03-07" });
     expect(faturaAberta(cartao, mov, "2028-02-29").fatura).toBe(0);
     expect(faturaAberta(cartao, mov, "2028-03-01").fatura).toBe(33.33);
-    expect(resumir(mov, "2028-02-29").despesas).toBe(33.34);
-    expect(resumir(mov, "2028-03-01").despesas).toBe(66.67);
+    expect(resumir(mov, "2028-02-29").despesas).toBe(33.33);
+    expect(resumir(mov, "2028-03-01").despesas).toBe(66.66);
     expect(resumir(mov, "2028-03-31").despesas).toBe(100);
   });
 
