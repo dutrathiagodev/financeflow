@@ -37,7 +37,7 @@ export function Notice({ mensagem, acaoTexto, onAcao, onFechar, duracaoMs = 4500
       {acaoTexto ? (
         <button
           type="button"
-          className="min-h-9 px-1 py-1.5 font-bold text-lima"
+          className="min-h-11 px-1 py-1.5 font-bold text-lima"
           onClick={() => {
             onAcao?.();
             onFechar();
