@@ -67,6 +67,10 @@ export async function carregarMercado(
 
   const dados = mesclarDados(guardadoDados, resposta.dados);
   const em = deps.agora();
-  deps.cache.guardar({ dados, em });
-  return { situacao: "atualizado", dados, em, faltando: indicadoresFaltando(resposta.dados) };
+  const faltando = indicadoresFaltando(resposta.dados);
+  // Resposta parcial: o que nao veio continua com o valor antigo, entao o cache nao pode passar
+  // por novo. Guarda o horario anterior (ou 0) para a proxima abertura buscar de novo.
+  const emGuardado = faltando.length === 0 ? em : (guardadoEm ?? 0);
+  deps.cache.guardar({ dados, em: emGuardado });
+  return { situacao: "atualizado", dados, em, faltando };
 }

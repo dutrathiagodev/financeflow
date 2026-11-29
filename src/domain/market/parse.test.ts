@@ -156,3 +156,7 @@ describe("lerCacheDeMercado (localStorage)", () => {
     expect(lerCacheDeMercado(JSON.stringify({ dados: {}, em: 5 }))).toBeNull();
   });
 });
+
+it("normaliza o cache legado para o formato lido pelo painel", () => {
+  expect(lerCacheDeMercado(JSON.stringify({em: 1, dados: {usd: {v: 5, var: -0.3}, selic: {v: 14, data: "20/11/2026"}}}))).toEqual({em: 1, dados: {usd: {valor: 5, variacao: -0.3}, selic: {valor: 14, data: "2026-11-20"}}});
+});
