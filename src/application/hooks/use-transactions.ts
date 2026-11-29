@@ -3,7 +3,6 @@
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import {
   adicionarMovimentacao,
-  excluirMovimentacao,
   posicaoDe,
   restaurarMovimentacao,
   type PosicaoOriginal,
@@ -15,6 +14,7 @@ import type {
   RascunhoMovimentacao,
 } from "@/domain/account/types";
 import type { Result } from "@/domain/shared/result";
+import { useAccount } from "./use-account";
 import { useToday } from "./use-today";
 
 /** A ultima movimentacao excluida e onde ela estava, para o "Desfazer". */
@@ -22,15 +22,14 @@ type ExclusaoDesfazivel = { movimentacao: Movimentacao; posicao: PosicaoOriginal
 
 /**
  * Estado das movimentacoes. So orquestra: le o estado, chama a funcao pura do dominio e guarda
- * o resultado. A persistencia no localStorage entra no card FF-0038.
- * Quem usa e o TransactionsProvider, uma vez so, no layout: assim Painel e Lancamentos enxergam
- * a mesma lista ao trocar de tela.
+ * o resultado na conta compartilhada entre as telas.
  */
 export function useTransactionsState() {
-  const [movimentacoes, setMovimentacoes] = useState<Movimentacao[]>([]);
+  const { conta, atualizar } = useAccount();
+  const { movimentacoes } = conta;
 
   // So a ultima exclusao pode ser desfeita; ela vira definitiva quando o aviso some (RF04).
-  const [excluida, setExcluida] = useState<ExclusaoDesfazivel | null>(null);
+  const [excluida, setExcluida] = useState<ExclusaoDesfazivel[]>([]);
 
   const hojeLocal = useToday();
 
@@ -39,31 +38,46 @@ export function useTransactionsState() {
 
   const adicionar = useCallback(
     (rascunho: RascunhoMovimentacao): Result<Movimentacao[], ErrosDoFormulario> => {
-      const resultado = adicionarMovimentacao(movimentacoes, rascunho);
-      if (resultado.ok) setMovimentacoes(resultado.valor);
+      let resultado: Result<Movimentacao[], ErrosDoFormulario> = { ok: false, erro: {} };
+      atualizar(atual => {
+        resultado = adicionarMovimentacao(atual.movimentacoes, rascunho, undefined, atual.cartoes);
+        return resultado.ok ? { ...atual, movimentacoes: resultado.valor } : atual;
+      });
       return resultado;
     },
-    [movimentacoes],
+    [atualizar],
   );
 
   const excluir = useCallback(
-    (id: string) => {
-      const posicao = posicaoDe(movimentacoes, id);
-      if (!posicao) return;
-      setExcluida({ movimentacao: movimentacoes[posicao.indice], posicao });
-      setMovimentacoes(excluirMovimentacao(movimentacoes, id));
+    (id: string, todoGrupo = false) => {
+      atualizar(atual => {
+        const lista = atual.movimentacoes;
+        const alvo = lista.find(m => m.id === id);
+        if (!alvo) return atual;
+        const grupo = todoGrupo ? alvo.parcela?.grupo : undefined;
+        const removidas = lista.filter(m => m.id === id || (grupo && m.parcela?.grupo === grupo));
+        const ids = new Set(removidas.map(m => m.id));
+        setExcluida(removidas.map(m => ({ movimentacao: m, posicao: posicaoDe(lista, m.id)! })));
+        return { ...atual, movimentacoes: lista.filter(m => !ids.has(m.id)) };
+      });
     },
-    [movimentacoes],
+    [atualizar],
   );
 
   const desfazerExclusao = useCallback(() => {
-    if (!excluida) return;
-    setMovimentacoes((lista) => restaurarMovimentacao(lista, excluida.movimentacao, excluida.posicao));
-    setExcluida(null);
-  }, [excluida]);
+    if (!excluida.length) return;
+    atualizar(atual => {
+      const lista = excluida.reduceRight((restantes, { movimentacao: m, posicao }) => {
+        const restaurada = atual.cartoes.some(c => c.id === m.cartaoId) ? m : { ...m, cartaoId: undefined };
+        return restaurarMovimentacao(restantes, restaurada, posicao);
+      }, atual.movimentacoes);
+      return { ...atual, movimentacoes: lista };
+    });
+    setExcluida([]);
+  }, [excluida, atualizar]);
 
   /** A exclusao fica definitiva: nao ha mais o que desfazer. */
-  const confirmarExclusao = useCallback(() => setExcluida(null), []);
+  const confirmarExclusao = useCallback(() => setExcluida([]), []);
 
   return {
     movimentacoes,
@@ -72,7 +86,7 @@ export function useTransactionsState() {
     adicionar,
     excluir,
     /** Id da movimentacao que o "Desfazer" devolveria; null quando nao ha o que desfazer. */
-    exclusaoPendente: excluida?.movimentacao.id ?? null,
+    exclusaoPendente: excluida[0]?.movimentacao.id ?? null,
     desfazerExclusao,
     confirmarExclusao,
   };

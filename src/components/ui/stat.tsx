@@ -14,7 +14,7 @@ export function StatStrip({ className, ...props }: HTMLAttributes<HTMLDivElement
   );
 }
 
-export type StatTone = "neutro" | "receita" | "despesa";
+export type StatTone = "neutro" | "receita" | "despesa" | "invest";
 
 type StatProps = {
   label: ReactNode;
@@ -32,6 +32,7 @@ const tones: Record<StatTone, string> = {
   neutro: "",
   receita: "text-receita",
   despesa: "text-despesa",
+  invest: "text-invest",
 };
 
 export function Stat({ label, value, support, tone = "neutro", destaque = false, className }: StatProps) {

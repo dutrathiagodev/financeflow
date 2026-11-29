@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { lista as textos } from "@/content/lancamentos";
 import type { Movimentacao } from "@/domain/account/types";
 import { TransactionItem } from "./transaction-item";
@@ -11,6 +12,7 @@ type TransactionListProps = {
   /** Quantas movimentacoes existem ao todo, com ou sem filtro. */
   total: number;
   hoje: string;
+  cartoes?: readonly { id: string; nome: string }[];
   onExcluir: (id: string) => void;
   /** Controles de filtro, mostrados so quando ha movimentacoes. */
   filtros?: ReactNode;
@@ -20,22 +22,13 @@ type TransactionListProps = {
   onLimparFiltros: () => void;
 };
 
-function EstadoVazio({ titulo, dica, children }: { titulo: string; dica: string; children?: ReactNode }) {
-  return (
-    <div className="py-6 text-center">
-      <p className="font-display text-[1.05rem] font-bold tracking-[-0.01em]">{titulo}</p>
-      <p className="mt-1 text-muted">{dica}</p>
-      {children}
-    </div>
-  );
-}
-
 /**
  * Lista de movimentacoes (RF03). Mostra tudo, de todos os meses, ate a pessoa filtrar.
  * Tres estados: sem nenhuma movimentacao, filtros sem resultado e lista normal.
  */
 export function TransactionList({
   movimentacoes,
+  cartoes,
   total,
   hoje,
   onExcluir,
@@ -52,7 +45,7 @@ export function TransactionList({
       className="min-w-0"
     >
       {total === 0 ? (
-        <EstadoVazio titulo={textos.vazio.titulo} dica={textos.vazio.dica} />
+        <EmptyState titulo={textos.vazio.titulo} dica={textos.vazio.dica} />
       ) : (
         <>
           {filtros}
@@ -64,11 +57,11 @@ export function TransactionList({
             </div>
           ) : null}
           {movimentacoes.length === 0 ? (
-            <EstadoVazio titulo={textos.semResultado.titulo} dica={textos.semResultado.dica}>
+            <EmptyState titulo={textos.semResultado.titulo} dica={textos.semResultado.dica}>
               <Button variant="outline" className="mt-4" onClick={onLimparFiltros}>
                 {textos.semResultado.limpar}
               </Button>
-            </EstadoVazio>
+            </EmptyState>
           ) : (
             <>
               {/* Cabecalho so no computador; cada linha ja se explica sozinha para o leitor de tela. */}
@@ -85,7 +78,7 @@ export function TransactionList({
               </div>
               <ul>
                 {movimentacoes.map((m) => (
-                  <TransactionItem key={m.id} movimentacao={m} hoje={hoje} onExcluir={onExcluir} />
+                  <TransactionItem key={m.id} movimentacao={m} nomeCartao={cartoes && (cartoes.find(c => c.id === m.cartaoId)?.nome ?? "Sem cartão")} hoje={hoje} onExcluir={onExcluir} />
                 ))}
               </ul>
             </>
