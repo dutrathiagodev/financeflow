@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { EmBreve } from "@/components/sections/em-breve/em-breve";
+import { Investimentos } from "@/components/sections/investimentos/investimentos";
 import { paginas } from "@/content/paginas";
 
 export const metadata: Metadata = {
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function InvestimentosPage() {
-  return <EmBreve />;
+  return <Investimentos />;
 }

@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { useMonthStrip } from "@/application/hooks/use-month-strip";
+import { useAccount } from "@/application/hooks/use-account";
 import { useTransactions } from "@/application/hooks/use-transactions";
 import { gastosPorCategoria, ultimasMovimentacoes } from "@/domain/account/spending";
 import { formatarMes } from "@/lib/format";
@@ -20,6 +21,7 @@ const QUANTIDADE_RECENTES = 6;
  */
 export function Painel() {
   const { movimentacoes, resumo, hoje } = useTransactions();
+  const { conta } = useAccount();
   const faixaMes = useMonthStrip(movimentacoes, hoje);
   const mes = faixaMes.faixa?.mes ?? null;
 
@@ -44,7 +46,7 @@ export function Painel() {
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
         <CategorySpending gastos={gastos} mes={mes ? formatarMes(mes) : ""} />
         <RecentTransactions movimentacoes={recentes} />
-        <CardsSummary />
+        <CardsSummary cartoes={conta.cartoes} movimentacoes={movimentacoes} hoje={hoje} />
       </div>
     </div>
   );
