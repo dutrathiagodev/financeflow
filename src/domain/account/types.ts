@@ -3,6 +3,7 @@ export type TipoMovimentacao = "receita" | "despesa";
 /** Como a despesa foi paga (RF11). Sem o campo, vale "avista". A escolha no formulario entra no FF-0031. */
 export type FormaDePagamento = "avista" | "cartao";
 
+
 export type Movimentacao = {
   id: string;
   descricao: string;
@@ -13,7 +14,7 @@ export type Movimentacao = {
   /** "AAAA-MM-DD" */
   data: string;
   /** Presente so em compras parceladas (RN12). O divisor de parcelas entra no card FF-0032. */
-  parcela?: { atual: number; total: number };
+  parcela?: { atual: number; total: number; grupo?: string };
   pagamento?: FormaDePagamento;
   /** Cartao usado (RN04: so despesa). Ausente ou null = "sem cartao" (RN06). */
   cartaoId?: string | null;
@@ -69,6 +70,8 @@ export type Meta = {
 
 /** O que a pessoa digitou no formulario, ainda sem validar. */
 export type RascunhoMovimentacao = {
+  cartaoId?: string;
+  parcelas?: number;
   descricao: string;
   valor: string;
   tipo: TipoMovimentacao;
@@ -76,10 +79,12 @@ export type RascunhoMovimentacao = {
   data: string;
 };
 
-export type CampoDoFormulario = "descricao" | "valor" | "categoria" | "data";
+export type CampoDoFormulario = "descricao" | "valor" | "categoria" | "data" | "pagamento" | "parcelas";
 
 /** Codigos de erro da RN02. O texto mostrado fica em src/content. */
 export type CodigoDeErro =
+  | "cartao-invalido"
+  | "parcelas-invalidas"
   | "descricao-vazia"
   | "valor-invalido"
   | "categoria-invalida"
@@ -150,3 +155,6 @@ export type ProgressoDaMeta = {
   falta: number;
   atingida: boolean;
 };
+
+export type Conta = { cartoes: Cartao[]; movimentacoes: Movimentacao[] };
+export type Financas = Conta & { investimentos: Investimento[]; metas: Meta[] };
