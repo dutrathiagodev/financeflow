@@ -39,6 +39,15 @@ export function investidoEm(lista: readonly Investimento[], nome: string): numbe
   return totaisDoPortfolio(lista.filter((i) => mesmoInvestimento(i.nome, nome))).investido;
 }
 
+/** Nomes dos investimentos ja registrados, sem repetir (maiusculas e espacos nao contam). */
+export function nomesDosInvestimentos(lista: readonly Investimento[]): string[] {
+  const nomes: string[] = [];
+  for (const { nome } of lista) {
+    if (!nomes.some((existente) => mesmoInvestimento(existente, nome))) nomes.push(nome);
+  }
+  return nomes;
+}
+
 /** Percentual de indice aceito: maior que zero e ate 1000%. Vazio vale 100. */
 const PCT_PADRAO = 100;
 const PCT_MAXIMO = 1000;
@@ -54,7 +63,9 @@ export function validarInvestimento(
 ): Result<NovoInvestimento, ErrosDoFormularioDeInvestimento> {
   const erros: ErrosDoFormularioDeInvestimento = {};
 
-  const nome = rascunho.nome.trim();
+  // Se o nome ja existe (mesmo com outras maiusculas), usa a grafia de quem veio primeiro.
+  const digitado = rascunho.nome.trim();
+  const nome = nomesDosInvestimentos(lista).find((n) => mesmoInvestimento(n, digitado)) ?? digitado;
   if (nome === "") erros.nome = "nome-vazio";
 
   if (!categoriaDeInvestimentoValida(rascunho.categoria)) erros.categoria = "categoria-invalida";

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { resumir } from "./summary";
-import { investidoEm, registrarInvestimento, totaisDoPortfolio, validarInvestimento } from "./portfolio";
+import {
+  investidoEm,
+  nomesDosInvestimentos,
+  registrarInvestimento,
+  totaisDoPortfolio,
+  validarInvestimento,
+} from "./portfolio";
 import type { Investimento, Movimentacao, RascunhoInvestimento } from "./types";
 
 const rascunho = (extra: Partial<RascunhoInvestimento> = {}): RascunhoInvestimento => ({
@@ -81,6 +87,17 @@ describe("investidoEm", () => {
   });
 });
 
+describe("nomesDosInvestimentos", () => {
+  it("lista cada nome uma vez, na ordem em que aparecem", () => {
+    const lista = [inv({ nome: "Tesouro Selic" }), inv({ nome: "CDB" }), inv({ nome: " tesouro selic" })];
+    expect(nomesDosInvestimentos(lista)).toEqual(["Tesouro Selic", "CDB"]);
+  });
+
+  it("lista vazia nao tem nomes", () => {
+    expect(nomesDosInvestimentos([])).toEqual([]);
+  });
+});
+
 describe("validarInvestimento (RF12)", () => {
   it("aceita um aporte completo e devolve valores limpos", () => {
     const r = validarInvestimento(rascunho({ nome: "  Tesouro Selic ", valor: "1.234,567" }), []);
@@ -96,6 +113,11 @@ describe("validarInvestimento (RF12)", () => {
         pct: 100,
       },
     });
+  });
+
+  it("usa a grafia do nome que ja existe, mesmo digitado em minusculas", () => {
+    const r = validarInvestimento(rascunho({ nome: " tesouro selic " }), [inv({ nome: "Tesouro Selic" })]);
+    expect(r).toMatchObject({ ok: true, valor: { nome: "Tesouro Selic" } });
   });
 
   it("nome vazio ou so espacos", () => {
