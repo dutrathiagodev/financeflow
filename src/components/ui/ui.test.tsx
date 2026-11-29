@@ -96,6 +96,11 @@ describe("SegmentedControl", () => {
     );
     expect(out.match(/checked=""/g)).toHaveLength(1);
   });
+
+  it("cada segmento tem alvo de toque de pelo menos 44px", () => {
+    const out = html(<SegmentedControl name="tipo" legend="Tipo" options={opcoes} defaultValue="despesa" />);
+    expect(out.match(/min-h-11/g)).toHaveLength(2);
+  });
 });
 
 describe("Tag", () => {
@@ -112,6 +117,11 @@ describe("Card", () => {
 
   it("nao usa sombra", () => {
     expect(html(<Card>x</Card>)).not.toContain("shadow");
+  });
+
+  it("o cabecalho quebra linha: titulo e acao longos nao estouram a largura do celular", () => {
+    const out = html(<Card title="Titulo" action="Acao longa">x</Card>);
+    expect(out).toMatch(/<h2[^>]*flex-wrap/);
   });
 });
 
