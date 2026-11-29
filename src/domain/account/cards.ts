@@ -1,5 +1,28 @@
-import { somar } from "../shared/money";
+import { CORES_DO_CARTAO } from "./categories";
+import { falha, ok, type Result } from "../shared/result";
+import { lerValor, somar } from "../shared/money";
 import type { Cartao, Conta, Movimentacao } from "./types";
+
+type DadosCartao = Omit<Cartao, "id">;
+export type RascunhoCartao = Record<keyof DadosCartao, string>;
+export type ErrosCartao = Partial<Record<keyof DadosCartao, string>>;
+
+export function validarCartao(r: RascunhoCartao): Result<DadosCartao, ErrosCartao> {
+  const erros: ErrosCartao = {};
+  const nome = r.nome.trim();
+  const limite = lerValor(r.limite);
+  const cor = CORES_DO_CARTAO.find(c => c === r.cor);
+  const fechamentoDia = Number(r.fechamentoDia);
+  const vencimentoDia = Number(r.vencimentoDia);
+  const diaValido = (dia: number) => Number.isInteger(dia) && dia >= 1 && dia <= 31;
+  if (!nome) erros.nome = "Informe o nome do cartão.";
+  if (!limite || limite <= 0) erros.limite = "Informe um limite maior que zero.";
+  if (!cor) erros.cor = "Selecione uma cor da lista.";
+  if (!diaValido(fechamentoDia)) erros.fechamentoDia = "Informe um dia de fechamento entre 1 e 31.";
+  if (!diaValido(vencimentoDia)) erros.vencimentoDia = "Informe um dia de vencimento entre 1 e 31.";
+  if (Object.keys(erros).length || !cor || limite === null) return falha(erros);
+  return ok({ nome, limite, cor, fechamentoDia, vencimentoDia });
+}
 
 export function diaNoMes(base: string, meses: number, dia: number): string {
   const [ano, mes] = base.split("-").map(Number);

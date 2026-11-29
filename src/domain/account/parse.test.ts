@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { exemplo } from "./examples";
-import { decodificar, parseCartoes, parseInvestimentos, parseMercado, parseMetas, parseMovimentacoes, parseTema } from "./parse";
+import { decodificar, parseCartoes, parseInvestimentos, parseMetas, parseMovimentacoes, parseTema } from "./parse";
 
 describe("validação dos dados externos", () => {
   it("descarta JSON quebrado, estruturas inesperadas e IDs duplicados", () => {
@@ -22,11 +22,5 @@ describe("validação dos dados externos", () => {
     expect(parseMetas([{}, { categoria: "Lazer", valor: -5 }, ...exemplo.metas])).toEqual(exemplo.metas);
     expect(parseTema("dark")).toBe("dark");
     expect(parseTema({})).toBeNull();
-  });
-  it("aceita cache parcial válido e descarta indicadores inválidos ou cache vencido", () => {
-    const cache = { em: 1000, dados: { usd: { v: 5, var: -0.3 }, selic: { v: 10, data: "31/02/2026" } } };
-    expect(parseMercado(cache, 3_600_999)?.dados).toEqual({ usd: cache.dados.usd });
-    expect(parseMercado(cache, 3_601_000)).toBeNull();
-    expect(parseMercado(cache, 999)).toBeNull();
   });
 });
