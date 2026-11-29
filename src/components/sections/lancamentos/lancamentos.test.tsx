@@ -12,6 +12,8 @@ let raiz: Root;
 let container: HTMLDivElement;
 
 beforeEach(() => {
+  localStorage.clear();
+  localStorage.setItem("financeflow:movimentacoes", "[]");
   container = document.createElement("div");
   document.body.appendChild(container);
   raiz = createRoot(container);
@@ -131,4 +133,10 @@ describe("Lancamentos: filtrar so as despesas de Lazer e limpar (FF-0023)", () =
     act(() => botoesLimpar()[0].click());
     expect(linhas()).toHaveLength(6);
   });
+});
+
+it("oferece cadastro quando a despesa só pode ser paga à vista", () => {
+  act(() => raiz.render(<TransactionsProvider><Lancamentos /></TransactionsProvider>));
+  expect(container.querySelector('a[href="/cartoes"]')?.textContent).toBe("Cadastrar cartão");
+  expect(container.querySelectorAll('select[name="pagamento"] option')).toHaveLength(1);
 });

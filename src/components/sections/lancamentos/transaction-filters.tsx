@@ -1,4 +1,4 @@
-import { Field, Select } from "@/components/ui/field";
+import { Field, Select, SelectOptions } from "@/components/ui/field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { filtros as textos } from "@/content/lancamentos";
 import { TODOS, type Filtros } from "@/domain/account/transactions";
@@ -39,7 +39,7 @@ export function TransactionFilters({
     <div
       role="group"
       aria-label={textos.rotulo}
-      className="mb-2 grid grid-cols-2 gap-x-3 lg:grid-cols-[1.3fr_1fr_1fr_1fr]"
+      className="mb-2 grid grid-cols-2 gap-x-3 lg:grid-cols-[minmax(0,1.3fr)_repeat(3,minmax(0,1fr))]"
     >
       <div className="col-span-2 mb-3.5 lg:col-span-1">
         {/* O nome acessivel do grupo e a legenda do fieldset; este texto so alinha com os campos. */}
@@ -58,11 +58,7 @@ export function TransactionFilters({
       <Field label={textos.categoria}>
         <Select value={filtros.categoria} onChange={(evento) => onCategoria(evento.target.value)}>
           <option value={TODOS}>{textos.todasCategorias}</option>
-          {categorias.map((categoria) => (
-            <option key={categoria} value={categoria}>
-              {categoria}
-            </option>
-          ))}
+          <SelectOptions valores={categorias} />
         </Select>
       </Field>
 
@@ -80,11 +76,7 @@ export function TransactionFilters({
       <Field label={textos.mes} className="col-span-2 lg:col-span-1">
         <Select value={filtros.mes} onChange={(evento) => onMes(evento.target.value)}>
           <option value={TODOS}>{textos.todosMeses}</option>
-          {meses.map((mes) => (
-            <option key={mes} value={mes}>
-              {formatarMes(mes)}
-            </option>
-          ))}
+          <SelectOptions valores={meses} rotulo={formatarMes} />
         </Select>
       </Field>
     </div>
