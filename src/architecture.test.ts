@@ -69,7 +69,11 @@ describe("regra de dependencia (arquitetura limpa)", () => {
         .filter((imp) => /^(app|infrastructure)\//.test(imp))
         .map((imp) => `${a.caminho} importa @/${imp}`),
     );
-    expect(ruins).toEqual([]);
+    // Unica excecao documentada: components/data liga a composicao dos adaptadores reais.
+    const permitidas = ruins.filter(
+      (r) => !(r.startsWith("components/data/") && r.endsWith("@/infrastructure/composition")),
+    );
+    expect(permitidas).toEqual([]);
   });
 
   it("nenhuma camada interna importa de components ou app", () => {

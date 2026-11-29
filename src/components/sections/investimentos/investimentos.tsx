@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 import { useGoals } from "@/application/hooks/use-goals";
 import { useInvestments } from "@/application/hooks/use-investments";
+import { MarketData } from "@/components/data/market-data";
 import { FloatingButton } from "@/components/ui/floating-button";
 import { Notice } from "@/components/ui/notice";
 import { Sheet } from "@/components/ui/sheet";
@@ -25,7 +26,10 @@ export function Investimentos() {
 
   return (
     <div className="mx-auto max-w-[1360px] px-4 pb-36 pt-6 lg:px-8 lg:pb-14">
-      <InvestmentSummary totais={totais} />
+      <MarketData />
+      <div className="mt-4">
+        <InvestmentSummary totais={totais} />
+      </div>
       <div className="mt-4 lg:grid lg:grid-cols-[330px_minmax(0,1fr)] lg:items-start lg:gap-4">
         <Sheet
           aberto={gavetaAberta}
