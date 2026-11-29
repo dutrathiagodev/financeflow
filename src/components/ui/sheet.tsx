@@ -2,6 +2,11 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { ehTelaDeCelular } from "@/lib/viewport";
+import { useBackToClose } from "./use-back-to-close";
+
+const SELETOR_FOCAVEL =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 type SheetProps = {
   /** No celular: gaveta aberta. No computador o conteudo sempre aparece no lugar, sem gaveta. */
@@ -22,6 +27,11 @@ type SheetProps = {
  */
 export function Sheet({ aberto, onFechar, titulo, rotuloFechar, children, className }: SheetProps) {
   const painel = useRef<HTMLDivElement>(null);
+  useBackToClose(aberto, onFechar);
+  const fechar = useRef(onFechar);
+  useEffect(() => {
+    fechar.current = onFechar;
+  });
 
   useEffect(() => {
     if (!aberto) return;
@@ -29,14 +39,36 @@ export function Sheet({ aberto, onFechar, titulo, rotuloFechar, children, classN
     painel.current?.focus();
 
     function aoTeclar(evento: KeyboardEvent) {
-      if (evento.key === "Escape") onFechar();
+      if (evento.key === "Escape") {
+        fechar.current();
+        return;
+      }
+      // Gaveta e modal so no celular: la o Tab nao pode escapar para a pagina de tras.
+      if (evento.key !== "Tab" || !ehTelaDeCelular() || !painel.current) return;
+      const focaveis = Array.from(
+        painel.current.querySelectorAll<HTMLElement>(SELETOR_FOCAVEL),
+      ).filter((el) => el.offsetParent !== null);
+      if (focaveis.length === 0) {
+        evento.preventDefault();
+        return;
+      }
+      const primeiro = focaveis[0];
+      const ultimo = focaveis[focaveis.length - 1];
+      const dentro = painel.current.contains(document.activeElement);
+      if (evento.shiftKey && (document.activeElement === primeiro || !dentro || document.activeElement === painel.current)) {
+        evento.preventDefault();
+        ultimo.focus();
+      } else if (!evento.shiftKey && (document.activeElement === ultimo || !dentro)) {
+        evento.preventDefault();
+        primeiro.focus();
+      }
     }
     document.addEventListener("keydown", aoTeclar);
     return () => {
       document.removeEventListener("keydown", aoTeclar);
       anterior?.focus();
     };
-  }, [aberto, onFechar]);
+  }, [aberto]);
 
   return (
     <div
