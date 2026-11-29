@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { navegacao } from "@/content/navegacao";
-import { AccountFooter } from "./account-footer";
+import { Footer } from "./footer";
 import { Header } from "./header";
 import { BottomNav } from "./main-nav";
 import { Sidebar } from "./sidebar";
@@ -24,7 +24,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main id="conteudo" tabIndex={-1} className="flex-1 outline-none">
           {children}
         </main>
-        <AccountFooter />
+        <Footer />
       </div>
       <BottomNav />
     </div>

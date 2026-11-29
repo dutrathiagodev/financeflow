@@ -1,4 +1,3 @@
-import { AccountFooter } from "./account-footer";
 import { Logo } from "./logo";
 import { SideNav } from "./main-nav";
 
@@ -10,7 +9,6 @@ export function Sidebar() {
         <Logo variante="escuro" tamanho="md" comSlogan />
       </div>
       <SideNav />
-      <AccountFooter lateral />
     </aside>
   );
 }
