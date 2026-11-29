@@ -1,0 +1,44 @@
+name: CI
+
+# Roda em todo PR e em todo push para main e develop. Os mesmos 4 comandos que o time roda
+# localmente (docs/architecture/clean-architecture.md). PR com CI vermelho nao deve ser mesclado:
+# ative "Require status checks to pass" na protecao da branch (ver docs/architecture/ci.md).
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    name: lint, typecheck, test e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Testes
+        run: npm test
+
+      - name: Build
+        run: npm run build
