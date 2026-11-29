@@ -1,5 +1,7 @@
 import { novoId } from "../shared/id";
-import { ok, type Result } from "../shared/result";
+import { dataDaParcela } from "./cards";
+import type { Cartao } from "./types";
+import { falha, ok, type Result } from "../shared/result";
 import type { ErrosDoFormulario, Movimentacao, RascunhoMovimentacao } from "./types";
 import { validarMovimentacao } from "./validation";
 
@@ -16,10 +18,25 @@ export function adicionarMovimentacao(
   lista: readonly Movimentacao[],
   rascunho: RascunhoMovimentacao,
   gerarId: () => string = novoId,
+  cartoes: readonly Cartao[] = [],
 ): Result<Movimentacao[], ErrosDoFormulario> {
   const validada = validarMovimentacao(rascunho);
   if (!validada.ok) return validada;
-  return ok(ordenarPorData([{ id: gerarId(), ...validada.valor }, ...lista]));
+  const n = rascunho.parcelas ?? 1;
+  const cartao = cartoes.find(c => c.id === rascunho.cartaoId);
+  if (rascunho.cartaoId && (!cartao || rascunho.tipo !== "despesa")) return falha({ pagamento: "cartao-invalido" });
+  const centavos = Math.round(validada.valor.valor * 100);
+  if (!Number.isInteger(n) || n < 1 || n > 12 || n > centavos || (n > 1 && !cartao)) {
+    return falha({ parcelas: "parcelas-invalidas" });
+  }
+  if (!cartao) return ok(ordenarPorData([{ id: gerarId(), ...validada.valor }, ...lista]));
+  const parcelas = Array.from({ length: n }, (_, i): Movimentacao => ({
+    ...validada.valor, id: gerarId(), pagamento: "cartao", cartaoId: cartao.id,
+    data: dataDaParcela(rascunho.data, i, cartao.fechamentoDia),
+    valor: (Math.floor(centavos / n) + (i < centavos % n ? 1 : 0)) / 100,
+    ...(n > 1 ? { parcela: { atual: i + 1, total: n } } : {}),
+  }));
+  return ok(ordenarPorData([...parcelas, ...lista]));
 }
 
 /** RF04: devolve a lista sem a movimentacao de id informado. Id que nao existe nao muda nada. */

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { useAccount } from "@/application/hooks/use-account";
 import { useTransactionFilters } from "@/application/hooks/use-transaction-filters";
 import { useTransactions } from "@/application/hooks/use-transactions";
 import { FloatingButton } from "@/components/ui/floating-button";
@@ -14,6 +15,7 @@ import { TransactionList } from "./transaction-list";
 
 /** Tela Lancamentos: totais, formulario e lista de movimentacoes. */
 export function Lancamentos() {
+  const { conta } = useAccount();
   const {
     movimentacoes,
     resumo,
@@ -59,6 +61,7 @@ export function Lancamentos() {
         <TransactionList
           movimentacoes={filtragem.filtradas}
           total={movimentacoes.length}
+          cartoes={conta.cartoes}
           hoje={hoje}
           filtros={
             <TransactionFilters
