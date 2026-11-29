@@ -28,6 +28,16 @@ export function compararDatas(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+/**
+ * Dias corridos de `inicio` ate `fim` (datas ISO). Negativo se `fim` vem antes. Usa UTC para o
+ * horario de verao nao fazer um dia valer 23 ou 25 horas.
+ */
+export function diasEntre(inicio: string, fim: string): number {
+  const [ai, mi, di] = inicio.split("-").map(Number);
+  const [af, mf, df] = fim.split("-").map(Number);
+  return Math.round((Date.UTC(af, mf - 1, df) - Date.UTC(ai, mi - 1, di)) / 86_400_000);
+}
+
 /** As duas datas caem no mesmo mes e ano? */
 export function mesmoMes(a: string, b: string): boolean {
   return mesDe(a) === mesDe(b);
