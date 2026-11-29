@@ -1,5 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { ehDataIso, hoje, mesDe } from "./dates";
+import { compararDatas, ehDataIso, hoje, mesDe, mesmoMes } from "./dates";
+
+describe("compararDatas", () => {
+  it("ordena datas ISO", () => {
+    expect(compararDatas("2026-01-01", "2026-01-02")).toBe(-1);
+    expect(compararDatas("2026-12-01", "2026-02-28")).toBe(1);
+    expect(compararDatas("2026-05-05", "2026-05-05")).toBe(0);
+  });
+
+  it("serve para ordenar uma lista", () => {
+    expect(["2026-03-01", "2025-12-31", "2026-01-15"].sort(compararDatas)).toEqual([
+      "2025-12-31",
+      "2026-01-15",
+      "2026-03-01",
+    ]);
+  });
+});
+
+describe("mesmoMes", () => {
+  it("compara ano e mes", () => {
+    expect(mesmoMes("2026-11-01", "2026-11-30")).toBe(true);
+    expect(mesmoMes("2026-11-15", "2025-11-15")).toBe(false);
+    expect(mesmoMes("2026-11-15", "2026-12-15")).toBe(false);
+  });
+});
 
 describe("hoje", () => {
   it("formata no fuso local com zeros a esquerda", () => {

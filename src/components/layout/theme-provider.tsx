@@ -2,17 +2,19 @@
 
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
 import { useEffect, type ReactNode } from "react";
+import { parseTema } from "@/domain/account/parse";
 import { ATRIBUTO_DO_TEMA, CHAVE_DO_TEMA, TEMAS } from "@/lib/theme";
 
 /**
  * O storage e dado externo e nao confiavel: se alguem gravar outra coisa em `financeflow:tema`,
- * volta para "seguir o sistema" em vez de ficar com um tema que nao existe.
+ * usa a preferência atual do sistema para corrigir a escolha inválida.
  */
 function GuardaDoTema() {
   const { theme, setTheme } = useTheme();
   useEffect(() => {
-    const valido = theme === undefined || theme === "system" || (TEMAS as readonly string[]).includes(theme);
-    if (!valido) setTheme("system");
+    if (theme !== undefined && theme !== "system" && !parseTema(theme)) {
+      setTheme(window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    }
   }, [theme, setTheme]);
   return null;
 }
