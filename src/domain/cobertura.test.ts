@@ -42,9 +42,9 @@ describe("cobertura: cada funcao exportada do dominio tem teste", () => {
   });
 });
 
-// Regras que ainda nao moram no dominio: dependem dos cards de cartoes (fatura, remover cartao,
-// RN04 na validacao) e de planilha/exportacao. Quando o codigo chegar, tire a regra desta lista.
-const AINDA_SEM_CODIGO_NO_DOMINIO = ["RN04", "RN05", "RN06", "RN10", "RN11", "RN15"];
+// Regras que ainda nao moram no dominio: so a RN15 (formulas na exportacao .xlsx, card FF-0039).
+// Quando o codigo chegar, tire a regra desta lista.
+const AINDA_SEM_CODIGO_NO_DOMINIO = ["RN15"];
 
 describe("cobertura: regras de negocio RN01 a RN15", () => {
   const textoDosTestes = testes.filter((c) => !c.endsWith("cobertura.test.ts")).map(ler).join("\n");
