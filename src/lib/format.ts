@@ -23,6 +23,52 @@ export function formatarMes(mesIso: string): string {
 }
 
 /** "+ R$ 450,00" / "− R$ 311,70": sinal explicito, para nao depender so da cor (RF05). */
-export function formatarComSinal(valor: number, tipo: "receita" | "despesa"): string {
-  return `${tipo === "receita" ? "+" : "−"} ${reais.format(Math.abs(valor))}`;
+export function formatarComSinal(
+  valor: number,
+  tipo: "receita" | "despesa" | "aporte" | "resgate",
+): string {
+  const entra = tipo === "receita" || tipo === "aporte";
+  return `${entra ? "+" : "−"} ${reais.format(Math.abs(valor))}`;
+}
+
+const percentual = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** 13.75 -> "13,75%". */
+export function formatarPercentual(valor: number): string {
+  return `${percentual.format(valor)}%`;
+}
+
+/** Variacao do dia com sinal explicito: "+1,65%" / "−1,65%" (nao depende so da cor). */
+export function formatarVariacao(valor: number): string {
+  return `${valor < 0 ? "−" : "+"}${percentual.format(Math.abs(valor))}%`;
+}
+
+const escala = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
+
+/** Rotulo curto do eixo vertical: 1500 -> "1,5 mil", 250 -> "250". */
+export function formatarEscala(valor: number): string {
+  return valor >= 1000 ? `${escala.format(valor / 1000)} mil` : String(Math.round(valor));
+}
+
+const inteiros = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+  maximumFractionDigits: 0,
+});
+
+/** 334450 -> "R$ 334.450", para valores altos como o bitcoin. */
+export function formatarReaisInteiros(valor: number): string {
+  return inteiros.format(valor);
+}
+
+const dataEHora = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/** Instante (ms) -> "28/11 22:54", no fuso do aparelho. */
+export function formatarDataEHora(instante: number): string {
+  return dataEHora.format(instante).replace(",", "");
 }

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Button } from "./button";
 import { Card } from "./card";
 import { CreditCard } from "./credit-card";
-import { Field, Input } from "./field";
+import { Field, Input, Select, SelectOptions } from "./field";
 import { FloatingButton } from "./floating-button";
 import { SegmentedControl } from "./segmented-control";
 import { Sheet } from "./sheet";
@@ -15,7 +15,7 @@ const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 describe("Button", () => {
   it("tem altura minima de 44px e 34px no pequeno", () => {
     expect(html(<Button>Salvar</Button>)).toContain("min-h-11");
-    expect(html(<Button size="sm">Ver</Button>)).toContain("min-h-[34px]");
+    expect(html(<Button size="sm">Ver</Button>)).toContain("min-h-11");
   });
 
   it("usa type=button por padrao para nao enviar formulario sem querer", () => {
@@ -26,6 +26,27 @@ describe("Button", () => {
     const out = html(<Button variant="primary">Ok</Button>);
     expect(out).toContain("bg-primario");
     expect(out).toContain("text-primario-texto");
+  });
+});
+
+describe("SelectOptions", () => {
+  it("gera uma option por valor, usando o valor como texto", () => {
+    const out = html(
+      <Select>
+        <SelectOptions valores={["a", "b"]} />
+      </Select>,
+    );
+    expect(out).toContain('<option value="a">a</option>');
+    expect(out).toContain('<option value="b">b</option>');
+  });
+
+  it("aceita um rotulo para o texto mostrado", () => {
+    const out = html(
+      <Select>
+        <SelectOptions valores={["2026-11"]} rotulo={(v) => `Mes ${v}`} />
+      </Select>,
+    );
+    expect(out).toContain('<option value="2026-11">Mes 2026-11</option>');
   });
 });
 
@@ -75,6 +96,11 @@ describe("SegmentedControl", () => {
     );
     expect(out.match(/checked=""/g)).toHaveLength(1);
   });
+
+  it("cada segmento tem alvo de toque de pelo menos 44px", () => {
+    const out = html(<SegmentedControl name="tipo" legend="Tipo" options={opcoes} defaultValue="despesa" />);
+    expect(out.match(/min-h-11/g)).toHaveLength(2);
+  });
 });
 
 describe("Tag", () => {
@@ -91,6 +117,11 @@ describe("Card", () => {
 
   it("nao usa sombra", () => {
     expect(html(<Card>x</Card>)).not.toContain("shadow");
+  });
+
+  it("o cabecalho quebra linha: titulo e acao longos nao estouram a largura do celular", () => {
+    const out = html(<Card title="Titulo" action="Acao longa">x</Card>);
+    expect(out).toMatch(/<h2[^>]*flex-wrap/);
   });
 });
 

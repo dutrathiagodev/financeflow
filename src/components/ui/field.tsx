@@ -21,10 +21,10 @@ type FieldProps = {
 export function Field({ label, erro, erroId, children, className }: FieldProps) {
   return (
     <label className={cn("group mb-3.5 block", className)} data-invalido={erro ? "" : undefined}>
-      <span className="mb-[5px] block text-[0.85rem] font-semibold">{label}</span>
+      <span className="mb-[5px] block text-[0.875rem] font-semibold">{label}</span>
       {children}
       {erro ? (
-        <em id={erroId} role="alert" className="mt-1 block text-[0.82rem] font-medium not-italic text-despesa">
+        <em id={erroId} role="alert" className="mt-1 block text-[0.875rem] font-medium not-italic text-despesa">
           {erro}
         </em>
       ) : null}
@@ -38,4 +38,19 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
 
 export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
   return <select className={cn(controle, className)} {...props} />;
+}
+
+type SelectOptionsProps = {
+  valores: readonly string[];
+  /** Texto mostrado para cada valor; por padrao, o proprio valor. */
+  rotulo?: (valor: string) => string;
+};
+
+/** Lista de <option> a partir de valores. Evita repetir o mesmo map em cada select. */
+export function SelectOptions({ valores, rotulo = (valor) => valor }: SelectOptionsProps) {
+  return valores.map((valor) => (
+    <option key={valor} value={valor}>
+      {rotulo(valor)}
+    </option>
+  ));
 }
