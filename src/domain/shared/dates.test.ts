@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compararDatas, ehDataIso, hoje, mesDe, mesmoMes } from "./dates";
+import { compararDatas, diasEntre, ehDataIso, hoje, mesDe, mesmoMes } from "./dates";
 
 describe("compararDatas", () => {
   it("ordena datas ISO", () => {
@@ -49,5 +49,24 @@ describe("ehDataIso", () => {
 describe("mesDe", () => {
   it("devolve ano e mes", () => {
     expect(mesDe("2026-11-24")).toBe("2026-11");
+  });
+});
+
+describe("diasEntre", () => {
+  it.each([
+    ["2026-11-28", "2026-11-28", 0],
+    ["2026-11-28", "2026-11-29", 1],
+    ["2026-11-29", "2026-11-28", -1],
+    ["2025-11-28", "2026-11-28", 365],
+    ["2024-02-28", "2024-03-01", 2],
+    ["2026-12-31", "2027-01-01", 1],
+    ["2024-01-01", "2025-01-01", 366],
+  ])("de %s a %s sao %i dias", (inicio, fim, esperado) => {
+    expect(diasEntre(inicio, fim)).toBe(esperado);
+  });
+
+  it("a virada do horario de verao nao muda a conta (dia de 23 ou 25 horas)", () => {
+    expect(diasEntre("2018-11-03", "2018-11-05")).toBe(2);
+    expect(diasEntre("2019-02-15", "2019-02-17")).toBe(2);
   });
 });

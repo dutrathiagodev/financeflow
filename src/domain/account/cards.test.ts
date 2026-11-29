@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diaNoMes, validarCartao, faturaAberta, removerCartao } from "./cards";
+import { dataDaParcela, diaNoMes, validarCartao, faturaAberta, removerCartao } from "./cards";
 import { adicionarMovimentacao } from "./operations";
 import { resumir } from "./summary";
 import type { Cartao, Movimentacao, RascunhoMovimentacao } from "./types";
@@ -107,4 +107,26 @@ describe("validação de cadastro (FF-0029)", () => {
 });
 it("fechamento dia 31 em mês de 30 dias usa o último dia do mês", () => {
   expect(diaNoMes("2026-04-01", 0, 31)).toBe("2026-04-30");
+});
+
+describe("RN04: cartão só para despesa", () => {
+  it("receita com cartão é recusada", () => {
+    const receita: RascunhoMovimentacao = { ...compra, tipo: "receita", categoria: "Salário", parcelas: 1 };
+    expect(adicionarMovimentacao([], receita, undefined, [cartao])).toEqual({
+      ok: false,
+      erro: { pagamento: "cartao-invalido" },
+    });
+  });
+});
+
+describe("dataDaParcela", () => {
+  it("compra antes do fechamento cai no mês da própria parcela", () => {
+    expect(dataDaParcela("2028-01-10", 0, 20)).toBe("2028-01-10");
+    expect(dataDaParcela("2028-01-10", 2, 20)).toBe("2028-03-10");
+  });
+
+  it("preserva o dia 31 em meses curtos (fevereiro bissexto)", () => {
+    expect(dataDaParcela("2028-01-31", 1, 30)).toBe("2028-03-01");
+    expect(dataDaParcela("2028-01-31", 2, 30)).toBe("2028-03-31");
+  });
 });
