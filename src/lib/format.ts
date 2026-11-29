@@ -23,6 +23,10 @@ export function formatarMes(mesIso: string): string {
 }
 
 /** "+ R$ 450,00" / "− R$ 311,70": sinal explicito, para nao depender so da cor (RF05). */
-export function formatarComSinal(valor: number, tipo: "receita" | "despesa"): string {
-  return `${tipo === "receita" ? "+" : "−"} ${reais.format(Math.abs(valor))}`;
+export function formatarComSinal(
+  valor: number,
+  tipo: "receita" | "despesa" | "aporte" | "resgate",
+): string {
+  const entra = tipo === "receita" || tipo === "aporte";
+  return `${entra ? "+" : "−"} ${reais.format(Math.abs(valor))}`;
 }

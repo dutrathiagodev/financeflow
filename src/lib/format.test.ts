@@ -21,6 +21,11 @@ describe("formatarComSinal", () => {
     expect(formatarComSinal(311.7, "despesa")).toBe(`− R$${nbsp}311,70`);
   });
 
+  it("aporte tem + e resgate tem menos, como receita e despesa", () => {
+    expect(formatarComSinal(200, "aporte")).toBe(`+ R$${nbsp}200,00`);
+    expect(formatarComSinal(80, "resgate")).toBe(`− R$${nbsp}80,00`);
+  });
+
   it("ignora o sinal do numero recebido", () => {
     expect(formatarComSinal(-5, "despesa")).toBe(`− R$${nbsp}5,00`);
   });
