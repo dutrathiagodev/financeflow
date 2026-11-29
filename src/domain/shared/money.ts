@@ -30,8 +30,8 @@ export const MAX_PARCELAS = 12;
 
 /**
  * RN12: divide o valor em N parcelas sem perder centavos.
- * Os centavos que sobram vao um a um para as primeiras parcelas, entao a soma e sempre o total
- * (R$ 100,00 / 3 = 33,34 + 33,33 + 33,33).
+ * A ultima parcela ajusta os centavos (PRD, card FF-0032), entao a soma e sempre o total
+ * (R$ 100,00 / 3 = 33,33 + 33,33 + 33,34).
  */
 export function dividirEmParcelas(total: number, quantidade: number): Result<number[], ErroDeDivisao> {
   if (!Number.isFinite(total) || total <= 0) return falha("valor-invalido");
@@ -40,8 +40,8 @@ export function dividirEmParcelas(total: number, quantidade: number): Result<num
   }
   const centavos = emCentavos(total);
   const base = Math.floor(centavos / quantidade);
-  const sobra = centavos - base * quantidade;
-  const parcelas = Array.from({ length: quantidade }, (_, i) => (base + (i < sobra ? 1 : 0)) / 100);
+  const ultima = centavos - base * (quantidade - 1);
+  const parcelas = Array.from({ length: quantidade }, (_, i) => (i === quantidade - 1 ? ultima : base) / 100);
   return ok(parcelas);
 }
 
