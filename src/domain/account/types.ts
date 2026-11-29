@@ -15,6 +15,56 @@ export type Movimentacao = {
   /** Presente so em compras parceladas (RN12). O divisor de parcelas entra no card FF-0032. */
   parcela?: { atual: number; total: number };
   pagamento?: FormaDePagamento;
+  /** Cartao usado (RN04: so despesa). Ausente ou null = "sem cartao" (RN06). */
+  cartaoId?: string | null;
+};
+
+/** Cores de cartao do PRD (secao 5). */
+export type CorDoCartao = "roxo" | "laranja" | "verde" | "azul" | "vermelho" | "grafite";
+
+export type Cartao = {
+  id: string;
+  nome: string;
+  /** Em reais, sempre maior que zero. */
+  limite: number;
+  /** Dia do mes (1 a 31). */
+  fechamentoDia: number;
+  /** Dia do mes (1 a 31). */
+  vencimentoDia: number;
+  cor: CorDoCartao;
+};
+
+/** RN07: aportes e resgates ficam numa lista propria, fora das movimentacoes. */
+export type OperacaoDeInvestimento = "aporte" | "resgate";
+
+/** Indice que o investimento acompanha; null = nao acompanhar. */
+export type IndiceDeReferencia = "selic" | "cdi";
+
+export type CategoriaDeInvestimento =
+  | "Reserva de emergência"
+  | "Renda fixa"
+  | "Renda variável"
+  | "Fundos"
+  | "Outros";
+
+export type Investimento = {
+  id: string;
+  nome: string;
+  categoria: CategoriaDeInvestimento;
+  operacao: OperacaoDeInvestimento;
+  /** Em reais, sempre maior que zero. */
+  valor: number;
+  /** "AAAA-MM-DD" */
+  data: string;
+  idx: IndiceDeReferencia | null;
+  /** Percentual do indice, ex.: 100 = 100% do CDI. */
+  pct: number;
+};
+
+/** RN09: meta opcional, uma por categoria de investimento. */
+export type Meta = {
+  categoria: CategoriaDeInvestimento;
+  valor: number;
 };
 
 /** O que a pessoa digitou no formulario, ainda sem validar. */
