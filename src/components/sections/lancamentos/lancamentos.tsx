@@ -1,6 +1,9 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { useInstallmentDeletion } from "@/components/data/installment-deletion";
+import { useAccount } from "@/application/hooks/use-account";
+import { useMonthStrip } from "@/application/hooks/use-month-strip";
 import { useTransactionFilters } from "@/application/hooks/use-transaction-filters";
 import { useTransactions } from "@/application/hooks/use-transactions";
 import { FloatingButton } from "@/components/ui/floating-button";
@@ -8,6 +11,7 @@ import { Notice } from "@/components/ui/notice";
 import { Sheet } from "@/components/ui/sheet";
 import { formulario, lista } from "@/content/lancamentos";
 import { IncomeExpenseChart } from "@/components/sections/graficos/income-expense-chart";
+import { MonthStrip } from "./month-strip";
 import { MovementForm } from "./movement-form";
 import { SummaryStrip } from "./summary-strip";
 import { TransactionFilters } from "./transaction-filters";
@@ -15,18 +19,21 @@ import { TransactionList } from "./transaction-list";
 
 /** Tela Lancamentos: totais, formulario e lista de movimentacoes. */
 export function Lancamentos() {
+  const { solicitar, confirmacao } = useInstallmentDeletion();
+  const { conta } = useAccount();
   const {
     movimentacoes,
     resumo,
     hoje,
     adicionar,
-    excluir,
     exclusaoPendente,
     desfazerExclusao,
     confirmarExclusao,
   } = useTransactions();
   // Os filtros so mudam o que a lista mostra; o resumo do topo usa sempre a lista inteira (RN01).
   const filtragem = useTransactionFilters(movimentacoes);
+  // A faixa do mes tambem usa a lista inteira e tem o proprio mes escolhido, separado do filtro.
+  const faixaMes = useMonthStrip(movimentacoes, hoje);
   // Celular: o formulario abre em gaveta pelo botao "+ Nova". Computador: fica sempre na tela.
   const [gavetaAberta, setGavetaAberta] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -36,6 +43,15 @@ export function Lancamentos() {
   return (
     <div className="mx-auto max-w-[1360px] px-4 pb-36 pt-6 lg:px-8 lg:pb-14">
       <SummaryStrip resumo={resumo} />
+      {faixaMes.faixa ? (
+        <MonthStrip
+          faixa={faixaMes.faixa}
+          noMesAtual={faixaMes.noMesAtual}
+          onAnterior={faixaMes.anterior}
+          onProximo={faixaMes.proximo}
+          onVoltarParaAtual={faixaMes.voltarParaAtual}
+        />
+      ) : null}
       <div className="mt-4">
         <IncomeExpenseChart movimentacoes={movimentacoes} hoje={hoje} />
       </div>
@@ -63,6 +79,7 @@ export function Lancamentos() {
         <TransactionList
           movimentacoes={filtragem.filtradas}
           total={movimentacoes.length}
+          cartoes={conta.cartoes}
           hoje={hoje}
           filtros={
             <TransactionFilters
@@ -75,10 +92,11 @@ export function Lancamentos() {
               onMes={filtragem.alterarMes}
             />
           }
+          filtrosAtivos={filtragem.ativo}
           onLimparFiltros={filtragem.limpar}
           onExcluir={(id) => {
             setAviso(null);
-            excluir(id);
+            solicitar(id);
           }}
         />
       </div>
@@ -89,7 +107,8 @@ export function Lancamentos() {
         </svg>
         {formulario.abrirNoCelular}
       </FloatingButton>
-      {exclusaoPendente ? (
+      {confirmacao}
+    {exclusaoPendente ? (
         // key: cada exclusao reinicia os 4,5 s, mesmo com o texto igual ao da anterior.
         <Notice
           key={exclusaoPendente}
