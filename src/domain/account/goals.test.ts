@@ -9,7 +9,7 @@ import {
   validarMeta,
 } from "./goals";
 import { resumir } from "./summary";
-import type { CategoriaDeInvestimento, Investimento, Meta } from "./types";
+import type { CategoriaDeInvestimento, Investimento, Meta, Movimentacao } from "./types";
 
 let seq = 0;
 const inv = (
@@ -190,8 +190,12 @@ describe("validarMeta / definirMeta / removerMeta (RN09)", () => {
 
 describe("meta e investimento nao mudam o saldo do topo", () => {
   it("resumir so olha as movimentacoes", () => {
-    const antes = resumir([]);
+    const movimentacoes: Movimentacao[] = [
+      { id: "1", descricao: "Salário", valor: 1000, tipo: "receita", categoria: "Salário", data: "2026-11-05" },
+    ];
+    const antes = resumir(movimentacoes, "2026-11-28");
     progressoDasMetas([inv("Fundos", 900)], [{ categoria: "Fundos", valor: 100 }]);
-    expect(resumir([])).toEqual(antes);
+    expect(resumir(movimentacoes, "2026-11-28")).toEqual(antes);
+    expect(antes.saldo).toBe(1000);
   });
 });
