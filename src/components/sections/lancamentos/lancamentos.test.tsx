@@ -55,7 +55,11 @@ function adicionar(d: Dado) {
 }
 
 const linhas = () => Array.from(container.querySelectorAll("li strong")).map((e) => e.textContent);
-const contagem = () => container.querySelector("[role=status]")?.textContent ?? "";
+// Outras partes da tela tambem usam role=status (ex.: a faixa do mes), entao so vale o aviso
+// da lista, o que comeca com "Mostrando".
+const contagem = () =>
+  [...container.querySelectorAll("[role=status]")].find((e) => e.textContent?.startsWith("Mostrando"))
+    ?.textContent ?? "";
 const botoesLimpar = () =>
   Array.from(container.querySelectorAll("button")).filter((b) => b.textContent === "Limpar filtros");
 const selectsDeFiltro = () => container.querySelectorAll<HTMLSelectElement>("select:not([name])");
