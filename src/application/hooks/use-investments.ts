@@ -34,7 +34,7 @@ export function useInvestments() {
 
   /** Quanto ainda da para resgatar de um investimento (para a mensagem do RN08). */
   const investidoNo = useCallback(
-    (nome: string, categoria?: string) => investidoEm(investimentos, nome, categoria),
+    (nome: string, categoria?: string, ate?: string) => investidoEm(investimentos, nome, categoria, ate),
     [investimentos],
   );
 

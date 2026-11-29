@@ -1,4 +1,4 @@
-import { ehDataIso } from "../shared/dates";
+import { compararDatas, ehDataIso } from "../shared/dates";
 import { novoId } from "../shared/id";
 import { lerValor, somar, subtrair } from "../shared/money";
 import { falha, ok, type Result } from "../shared/result";
@@ -37,10 +37,22 @@ export function totaisDoPortfolio(lista: readonly Investimento[]): TotaisDoPortf
 /**
  * Quanto esta investido num investimento (aportes - resgates dele), achado pelo nome.
  * Com `categoria`, conta so o que esta naquela categoria: o mesmo nome pode existir em duas.
+ * Com `ate` (AAAA-MM-DD), conta so as operacoes ate essa data: nao da para resgatar o que ainda
+ * nao tinha sido aportado.
  */
-export function investidoEm(lista: readonly Investimento[], nome: string, categoria?: string): number {
+export function investidoEm(
+  lista: readonly Investimento[],
+  nome: string,
+  categoria?: string,
+  ate?: string,
+): number {
   return totaisDoPortfolio(
-    lista.filter((i) => mesmoInvestimento(i.nome, nome) && (categoria === undefined || i.categoria === categoria)),
+    lista.filter(
+      (i) =>
+        mesmoInvestimento(i.nome, nome) &&
+        (categoria === undefined || i.categoria === categoria) &&
+        (ate === undefined || compararDatas(i.data, ate) <= 0),
+    ),
   ).investido;
 }
 
@@ -60,7 +72,8 @@ const PCT_MAXIMO = 1000;
 /**
  * RF12 e RF13: nome obrigatorio, categoria da lista, valor maior que zero e data real.
  * RN08: um resgate maior que o investido naquele investimento, naquela categoria, nao passa
- * (erro no campo valor). Assim nenhuma categoria fica negativa e o total bate com a divisao.
+ * (erro no campo valor), contando so o que ja tinha sido aportado ate a data do resgate. Assim nenhuma
+ * categoria fica negativa e o total bate com a divisao.
  * Funcao pura: devolve o investimento limpo ou um codigo de erro por campo.
  */
 export function validarInvestimento(
@@ -77,8 +90,14 @@ export function validarInvestimento(
   if (!categoriaDeInvestimentoValida(rascunho.categoria)) erros.categoria = "categoria-invalida";
 
   const valor = lerValor(rascunho.valor);
+  // Data invalida ou vazia ja tem erro proprio abaixo; ai o limite do resgate usa tudo o que existe.
+  const ateAData = ehDataIso(rascunho.data) ? rascunho.data : undefined;
   if (valor === null || valor <= 0) erros.valor = "valor-invalido";
-  else if (rascunho.operacao === "resgate" && nome !== "" && valor > investidoEm(lista, nome, rascunho.categoria)) {
+  else if (
+    rascunho.operacao === "resgate" &&
+    nome !== "" &&
+    valor > investidoEm(lista, nome, rascunho.categoria, ateAData)
+  ) {
     erros.valor = "resgate-acima-do-investido";
   }
 
