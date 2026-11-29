@@ -7,6 +7,7 @@ import { FloatingButton } from "@/components/ui/floating-button";
 import { Notice } from "@/components/ui/notice";
 import { Sheet } from "@/components/ui/sheet";
 import { formulario, lista } from "@/content/lancamentos";
+import { IncomeExpenseChart } from "@/components/sections/graficos/income-expense-chart";
 import { MovementForm } from "./movement-form";
 import { SummaryStrip } from "./summary-strip";
 import { TransactionFilters } from "./transaction-filters";
@@ -35,6 +36,9 @@ export function Lancamentos() {
   return (
     <div className="mx-auto max-w-[1360px] px-4 pb-36 pt-6 lg:px-8 lg:pb-14">
       <SummaryStrip resumo={resumo} />
+      <div className="mt-4">
+        <IncomeExpenseChart movimentacoes={movimentacoes} hoje={hoje} />
+      </div>
       {/* Computador: formulario a esquerda e lista a direita. Celular: so a lista, formulario em gaveta. */}
       <div className="mt-4 lg:grid lg:grid-cols-[330px_minmax(0,1fr)] lg:items-start lg:gap-4">
         <Sheet

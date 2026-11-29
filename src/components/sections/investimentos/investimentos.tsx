@@ -3,7 +3,9 @@
 import { useCallback, useState } from "react";
 import { useGoals } from "@/application/hooks/use-goals";
 import { useInvestments } from "@/application/hooks/use-investments";
+import { useToday } from "@/application/hooks/use-today";
 import { MarketData } from "@/components/data/market-data";
+import { InvestedChart } from "@/components/sections/graficos/invested-chart";
 import { FloatingButton } from "@/components/ui/floating-button";
 import { Notice } from "@/components/ui/notice";
 import { Sheet } from "@/components/ui/sheet";
@@ -18,6 +20,7 @@ import { InvestmentSummary } from "./investment-summary";
 export function Investimentos() {
   const { investimentos, totais, registrar, investidoNo } = useInvestments();
   const { divisao, progressos, definir, remover } = useGoals(investimentos);
+  const hoje = useToday();
   // Celular: o formulario abre em gaveta pelo botao "+ Novo". Computador: fica sempre na tela.
   const [gavetaAberta, setGavetaAberta] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -29,6 +32,9 @@ export function Investimentos() {
       <MarketData investimentos={investimentos} />
       <div className="mt-4">
         <InvestmentSummary totais={totais} />
+      </div>
+      <div className="mt-4">
+        <InvestedChart investimentos={investimentos} hoje={hoje} />
       </div>
       <div className="mt-4 lg:grid lg:grid-cols-[330px_minmax(0,1fr)] lg:items-start lg:gap-4">
         <Sheet
