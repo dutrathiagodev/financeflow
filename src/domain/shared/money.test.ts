@@ -24,7 +24,7 @@ describe("dividirEmParcelas (RN12)", () => {
 
   it("R$ 100,00 / 3 soma exatamente R$ 100,00", () => {
     const p = parcelas(100, 3);
-    expect(p).toEqual([33.34, 33.33, 33.33]);
+    expect(p).toEqual([33.33, 33.33, 33.34]);
     expect(somar(...p)).toBe(100);
   });
 
@@ -41,9 +41,15 @@ describe("dividirEmParcelas (RN12)", () => {
     }
   });
 
-  it("nenhuma parcela difere de outra em mais de 1 centavo", () => {
-    const p = parcelas(100, 7);
-    expect(Math.max(...p) - Math.min(...p)).toBeLessThanOrEqual(0.01 + Number.EPSILON);
+  it("so a ultima parcela ajusta os centavos: as outras sao iguais e ela nunca e menor", () => {
+    for (const [total, n] of [[100, 7], [100.01, 3], [0.05, 3], [1234.56, 12]] as const) {
+      const p = parcelas(total, n);
+      const anteriores = p.slice(0, -1);
+      expect(new Set(anteriores).size).toBeLessThanOrEqual(1);
+      expect(p[n - 1]).toBeGreaterThanOrEqual(anteriores[0] ?? 0);
+      // A sobra e menor que N centavos, entao a ultima passa das outras em menos de N centavos.
+      expect(Math.round((p[n - 1] - (anteriores[0] ?? p[n - 1])) * 100)).toBeLessThan(n);
+    }
   });
 
   it("rejeita valor invalido", () => {
