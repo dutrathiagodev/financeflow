@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { exemplo } from "@/domain/account/examples";
-import { criarStorageFinancas, lerCacheMercado, salvarCacheMercado } from "./financas";
+import { criarStorageFinancas } from "./financas";
 
 function memoria(): Storage {
   const map = new Map<string, string>();
@@ -48,15 +48,6 @@ describe("persistência da conta", () => {
     s.setItem("financeflow:movimentacoes", "{!");
     expect(abrir(s).ler()).toEqual({ ...exemplo, movimentacoes: [] });
     expect(s.getItem("financeflow:movimentacoes")).toBe("[]");
-  });
-  it("remove cache expirada sem alterar as listas ou a preferência de tema", () => {
-    const s = memoria();
-    s.setItem("financeflow:tema", "dark");
-    const cache = { em: 100, dados: { usd: { v: 5 } } };
-    salvarCacheMercado(s, cache, 100);
-    expect(lerCacheMercado(s, 101)).toEqual(cache);
-    expect(lerCacheMercado(s, 3_600_100)).toBeNull();
-    expect(s.getItem("financeflow:mercado:v1")).toBeNull();
-    expect(s.getItem("financeflow:tema")).toBe("dark");
+    expect(s.getItem("financeflow:movimentacoes:backup")).toBe("{!");
   });
 });

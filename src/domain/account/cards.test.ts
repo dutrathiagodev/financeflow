@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { faturaAberta, removerCartao } from "./cards";
+import { diaNoMes, validarCartao, faturaAberta, removerCartao } from "./cards";
 import { adicionarMovimentacao } from "./operations";
 import { resumir } from "./summary";
 import type { Cartao, Movimentacao, RascunhoMovimentacao } from "./types";
@@ -12,6 +12,8 @@ describe("compras no cartão", () => {
     const resultado = adicionarMovimentacao([], compra, undefined, [cartao]);
     if (!resultado.ok) throw new Error("Compra inválida");
     const mov = resultado.valor;
+    expect(mov[0].parcela?.grupo).toBeTruthy();
+    expect(new Set(mov.map(m => m.parcela?.grupo)).size).toBe(1);
     expect(mov.map(m => [m.data, m.valor, m.parcela?.atual])).toEqual([
       ["2028-03-31", 33.33, 3], ["2028-03-01", 33.33, 2], ["2028-01-31", 33.34, 1],
     ]);
@@ -21,6 +23,13 @@ describe("compras no cartão", () => {
     expect(resumir(mov, "2028-02-29").despesas).toBe(33.34);
     expect(resumir(mov, "2028-03-01").despesas).toBe(66.67);
     expect(resumir(mov, "2028-03-31").despesas).toBe(100);
+  });
+
+  it("compras com mesma descrição e data recebem grupos independentes", () => {
+    const a = adicionarMovimentacao([], compra, undefined, [cartao]);
+    const b = adicionarMovimentacao([], compra, undefined, [cartao]);
+    if (!a.ok || !b.ok) throw new Error("Compra inválida");
+    expect(a.valor[0].parcela?.grupo).not.toBe(b.valor[0].parcela?.grupo);
   });
 
   it("valida tipo de movimento, cartão e quantidade de parcelas", () => {
@@ -82,4 +91,20 @@ it("remove apenas o cartão e preserva o histórico, inclusive parcelas futuras 
   expect(conta.cartoes).toHaveLength(2);
   expect(parcela.cartaoId).toBe(cartao.id);
   expect(removerCartao(resultado, cartao.id)).toEqual(resultado);
+});
+
+describe("validação de cadastro (FF-0029)", () => {
+  const dados = { nome: " Inter ", limite: "1.200,50", cor: "laranja", fechamentoDia: "1", vencimentoDia: "31" };
+  it("aceita os dias limites e converte reais", () => {
+    expect(validarCartao(dados)).toEqual({ok: true, valor: {nome: "Inter", limite: 1200.5, cor: "laranja", fechamentoDia: 1, vencimentoDia: 31}});
+  });
+  it("rejeita nome, limite, cor e dias inválidos com um erro por campo", () => {
+    const r = validarCartao({nome: " ", limite: "-1", cor: "x", fechamentoDia: "40", vencimentoDia: "0"});
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(Object.keys(r.erro).sort()).toEqual(Object.keys(dados).sort());
+    expect(validarCartao({...dados, fechamentoDia:"1.5"}).ok).toBe(false);
+  });
+});
+it("fechamento dia 31 em mês de 30 dias usa o último dia do mês", () => {
+  expect(diaNoMes("2026-04-01", 0, 31)).toBe("2026-04-30");
 });
