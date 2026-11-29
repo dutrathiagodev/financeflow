@@ -3,17 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { hoje } from "@/domain/shared/dates";
 
-function assinarDia(notificar: () => void) {
-  let timer: ReturnType<typeof setTimeout>;
-  function agendar() {
-    const agora = new Date();
-    const amanha = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1);
-    timer = setTimeout(() => { notificar(); agendar(); }, amanha.getTime() - agora.getTime());
-  }
-  agendar();
-  window.addEventListener("focus", notificar);
-  return () => { clearTimeout(timer); window.removeEventListener("focus", notificar); };
-}
+const semAssinatura = () => () => {};
 
 /**
  * Data de hoje ("AAAA-MM-DD") no fuso do aparelho. No servidor devolve "" (o servidor pode estar
@@ -21,5 +11,5 @@ function assinarDia(notificar: () => void) {
  * o dia real sem erro de hidratacao.
  */
 export function useToday(): string {
-  return useSyncExternalStore(assinarDia, () => hoje(), () => "");
+  return useSyncExternalStore(semAssinatura, () => hoje(), () => "");
 }
