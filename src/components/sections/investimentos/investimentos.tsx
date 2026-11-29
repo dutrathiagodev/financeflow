@@ -1,12 +1,14 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { useGoals } from "@/application/hooks/use-goals";
 import { useInvestments } from "@/application/hooks/use-investments";
 import { FloatingButton } from "@/components/ui/floating-button";
 import { Notice } from "@/components/ui/notice";
 import { Sheet } from "@/components/ui/sheet";
-import { formulario } from "@/content/investimentos";
+import { formulario, meta } from "@/content/investimentos";
 import { nomesDosInvestimentos } from "@/domain/account/portfolio";
+import { InvestmentBreakdown } from "./investment-breakdown";
 import { InvestmentForm } from "./investment-form";
 import { InvestmentList } from "./investment-list";
 import { InvestmentSummary } from "./investment-summary";
@@ -14,6 +16,7 @@ import { InvestmentSummary } from "./investment-summary";
 /** Tela Investimentos: totais, formulario de aporte/resgate e a lista (RF12, RF13). */
 export function Investimentos() {
   const { investimentos, totais, registrar, investidoNo } = useInvestments();
+  const { divisao, progressos, definir, remover } = useGoals(investimentos);
   // Celular: o formulario abre em gaveta pelo botao "+ Novo". Computador: fica sempre na tela.
   const [gavetaAberta, setGavetaAberta] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -43,7 +46,23 @@ export function Investimentos() {
             }}
           />
         </Sheet>
-        <InvestmentList investimentos={investimentos} />
+        <div className="mt-4 grid min-w-0 gap-4 lg:mt-0">
+          <InvestmentBreakdown
+            divisao={divisao}
+            progressos={progressos}
+            onDefinirMeta={(rascunho) => {
+              const resultado = definir(rascunho);
+              if (!resultado.ok) return resultado.erro;
+              setAviso(meta.sucesso.definida);
+              return null;
+            }}
+            onRemoverMeta={(categoria) => {
+              remover(categoria);
+              setAviso(meta.sucesso.removida);
+            }}
+          />
+          <InvestmentList investimentos={investimentos} />
+        </div>
       </div>
       <FloatingButton onClick={() => setGavetaAberta(true)}>
         <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[18px] fill-none stroke-current" strokeWidth="1.9">
