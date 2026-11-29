@@ -39,3 +39,18 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
 export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
   return <select className={cn(controle, className)} {...props} />;
 }
+
+type SelectOptionsProps = {
+  valores: readonly string[];
+  /** Texto mostrado para cada valor; por padrao, o proprio valor. */
+  rotulo?: (valor: string) => string;
+};
+
+/** Lista de <option> a partir de valores. Evita repetir o mesmo map em cada select. */
+export function SelectOptions({ valores, rotulo = (valor) => valor }: SelectOptionsProps) {
+  return valores.map((valor) => (
+    <option key={valor} value={valor}>
+      {rotulo(valor)}
+    </option>
+  ));
+}
