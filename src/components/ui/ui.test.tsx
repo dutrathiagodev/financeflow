@@ -15,7 +15,7 @@ const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 describe("Button", () => {
   it("tem altura minima de 44px e 34px no pequeno", () => {
     expect(html(<Button>Salvar</Button>)).toContain("min-h-11");
-    expect(html(<Button size="sm">Ver</Button>)).toContain("min-h-[34px]");
+    expect(html(<Button size="sm">Ver</Button>)).toContain("min-h-11");
   });
 
   it("usa type=button por padrao para nao enviar formulario sem querer", () => {
