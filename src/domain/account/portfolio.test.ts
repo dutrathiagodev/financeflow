@@ -87,6 +87,18 @@ describe("investidoEm", () => {
   });
 });
 
+describe("investidoEm por categoria", () => {
+  const lista = [
+    inv({ nome: "A", categoria: "Reserva de emergência", valor: 100 }),
+    inv({ nome: "A", categoria: "Fundos", valor: 50 }),
+  ];
+  it("sem categoria soma o nome todo; com categoria, so ela", () => {
+    expect(investidoEm(lista, "A")).toBe(150);
+    expect(investidoEm(lista, "A", "Fundos")).toBe(50);
+    expect(investidoEm(lista, "A", "Outros")).toBe(0);
+  });
+});
+
 describe("nomesDosInvestimentos", () => {
   it("lista cada nome uma vez, na ordem em que aparecem", () => {
     const lista = [inv({ nome: "Tesouro Selic" }), inv({ nome: "CDB" }), inv({ nome: " tesouro selic" })];
@@ -192,6 +204,22 @@ describe("resgate (RF13 / RN08)", () => {
   const lista = [inv({ valor: 300 }), inv({ nome: "CDB", valor: 50 })];
   const resgate = (extra: Partial<RascunhoInvestimento>) =>
     rascunho({ operacao: "resgate", ...extra });
+
+  it("mesmo nome em duas categorias: o resgate vale so para a categoria escolhida", () => {
+    const duas = [
+      inv({ nome: "A", categoria: "Reserva de emergência", valor: 100 }),
+      inv({ nome: "A", categoria: "Fundos", valor: 50 }),
+    ];
+    const pedido = (categoria: string, valor: string) =>
+      validarInvestimento(resgate({ nome: "A", categoria, valor }), duas);
+    expect(pedido("Reserva de emergência", "120")).toEqual({
+      ok: false,
+      erro: { valor: "resgate-acima-do-investido" },
+    });
+    expect(pedido("Reserva de emergência", "100").ok).toBe(true);
+    expect(pedido("Fundos", "50").ok).toBe(true);
+    expect(pedido("Fundos", "50,01").ok).toBe(false);
+  });
 
   it("dentro do investido e aceito", () => {
     expect(validarInvestimento(resgate({ valor: "120" }), lista).ok).toBe(true);

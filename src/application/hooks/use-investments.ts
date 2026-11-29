@@ -33,7 +33,10 @@ export function useInvestments() {
   );
 
   /** Quanto ainda da para resgatar de um investimento (para a mensagem do RN08). */
-  const investidoNo = useCallback((nome: string) => investidoEm(investimentos, nome), [investimentos]);
+  const investidoNo = useCallback(
+    (nome: string, categoria?: string) => investidoEm(investimentos, nome, categoria),
+    [investimentos],
+  );
 
   return { investimentos, totais, hoje: hojeLocal, registrar, investidoNo };
 }
