@@ -6,7 +6,7 @@ import type {
 } from "@/application/ports/market-repository";
 import { VALIDADE_DO_CACHE_MS } from "@/domain/market/cache";
 import type { CacheDeMercado, DadosDeMercado } from "@/domain/market/types";
-import { carregarMercado, mercadoGuardado } from "./carregar-mercado";
+import { carregarMercado } from "./carregar-mercado";
 
 const taxa = (valor: number) => ({ valor, data: "2026-11-26" });
 const cot = (valor: number) => ({ valor, variacao: 0.5 });
@@ -152,13 +152,26 @@ describe("carregarMercado: resposta parcial", () => {
   });
 });
 
-describe("mercadoGuardado", () => {
-  it("devolve o que esta no cache para mostrar na hora", () => {
-    const { deps } = montar({ guardado: { dados: completo, em: AGORA - 1000 } });
-    expect(mercadoGuardado(deps)).toMatchObject({ situacao: "atualizado", dados: completo });
+describe("aoMostrarGuardado", () => {
+  it("mostra o cache velho antes de buscar, para a tela nao ficar vazia", async () => {
+    const velho = { dados: completo, em: 1 };
+    const { deps } = montar({ guardado: velho });
+    const vistos: unknown[] = [];
+    await carregarMercado(deps, false, (e) => vistos.push(e));
+    expect(vistos).toHaveLength(1);
+    expect(vistos[0]).toMatchObject({ dados: completo, em: 1 });
   });
 
-  it("sem cache, devolve null", () => {
-    expect(mercadoGuardado(montar({}).deps)).toBeNull();
+  it("sem cache, nao chama o callback", async () => {
+    const aoMostrar = vi.fn();
+    await carregarMercado(montar({}).deps, false, aoMostrar);
+    expect(aoMostrar).not.toHaveBeenCalled();
+  });
+
+  it("com cache fresco, nao precisa mostrar antes: o resultado ja e o cache", async () => {
+    const aoMostrar = vi.fn();
+    const { deps } = montar({ guardado: { dados: completo, em: AGORA - 1000 } });
+    await carregarMercado(deps, false, aoMostrar);
+    expect(aoMostrar).not.toHaveBeenCalled();
   });
 });

@@ -18,18 +18,6 @@ export type EstadoDoMercado = {
   faltando: IndicadorDeMercado[];
 };
 
-/** O que ja esta guardado, para mostrar na hora enquanto a busca acontece. Null se nao ha nada. */
-export function mercadoGuardado({ cache, agora }: DependenciasDoMercado): EstadoDoMercado | null {
-  const guardado = cache.ler();
-  if (!guardado) return null;
-  return {
-    situacao: cacheEstaFresco(guardado.em, agora()) ? "atualizado" : "erro",
-    dados: guardado.dados,
-    em: guardado.em,
-    faltando: indicadoresFaltando(guardado.dados),
-  };
-}
-
 async function buscarSemFalhar(deps: DependenciasDoMercado): Promise<RespostaDeMercado> {
   try {
     return await deps.repositorio.buscar();
@@ -45,10 +33,13 @@ async function buscarSemFalhar(deps: DependenciasDoMercado): Promise<RespostaDeM
  * - Sem internet: nem tenta; devolve o ultimo valor guardado.
  * - Busca: o que chegou entra por cima do guardado; o que falhou mantem o ultimo valor.
  * - Tudo falhou: devolve o ultimo valor guardado com aviso. Nunca lanca.
+ * - `aoMostrarGuardado`: chamado antes da busca com o que ja estava guardado, para a tela mostrar
+ *   o ultimo valor na hora em vez de ficar vazia. A `situacao` desse estado so vale depois da busca.
  */
 export async function carregarMercado(
   deps: DependenciasDoMercado,
   forcar = false,
+  aoMostrarGuardado?: (estado: EstadoDoMercado) => void,
 ): Promise<EstadoDoMercado> {
   const guardado = deps.cache.ler();
   const guardadoDados = guardado?.dados ?? {};
@@ -64,6 +55,8 @@ export async function carregarMercado(
     em: guardadoEm,
     faltando: indicadoresFaltando(guardadoDados),
   });
+
+  if (guardado) aoMostrarGuardado?.(semConexao("erro"));
 
   if (!deps.online()) return semConexao("sem-internet");
 
