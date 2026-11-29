@@ -21,10 +21,10 @@ type FieldProps = {
 export function Field({ label, erro, erroId, children, className }: FieldProps) {
   return (
     <label className={cn("group mb-3.5 block", className)} data-invalido={erro ? "" : undefined}>
-      <span className="mb-[5px] block text-[0.85rem] font-semibold">{label}</span>
+      <span className="mb-[5px] block text-[0.875rem] font-semibold">{label}</span>
       {children}
       {erro ? (
-        <em id={erroId} role="alert" className="mt-1 block text-[0.82rem] font-medium not-italic text-despesa">
+        <em id={erroId} role="alert" className="mt-1 block text-[0.875rem] font-medium not-italic text-despesa">
           {erro}
         </em>
       ) : null}

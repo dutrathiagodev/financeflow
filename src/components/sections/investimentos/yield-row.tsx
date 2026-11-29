@@ -60,7 +60,7 @@ export function YieldRow({ rendimento: r }: YieldRowProps) {
       </span>
 
       {/* Celular: investido e rendimento descem para uma linha de apoio. */}
-      <p className="col-span-2 pb-0.5 pl-5 text-[0.8rem] text-muted lg:hidden">
+      <p className="col-span-2 pb-0.5 pl-5 text-[0.875rem] text-muted lg:hidden">
         {textos.colunas.investido} {formatarReais(r.investido)}
         {" · "}
         {textos.colunas.rendimento}{" "}

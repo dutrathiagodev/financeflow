@@ -15,12 +15,12 @@ type MarketCellProps = {
 export function MarketCell({ rotulo, valor, apoio, tom }: MarketCellProps) {
   return (
     <div className="min-w-0">
-      <small className="block text-[0.85rem] text-muted">{rotulo}</small>
+      <small className="block text-[0.875rem] text-muted">{rotulo}</small>
       <b className="block font-display text-[1.25rem] font-bold tracking-[-0.01em] tabular-nums">{valor}</b>
       {apoio ? (
         <em
           className={cn(
-            "block text-[0.82rem] not-italic text-muted",
+            "block text-[0.875rem] not-italic text-muted",
             tom === "alta" && "font-semibold text-receita",
             tom === "queda" && "font-semibold text-despesa",
           )}
