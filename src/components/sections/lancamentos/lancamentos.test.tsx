@@ -2,6 +2,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { TransactionsProvider } from "@/application/hooks/transactions-provider";
 import { Lancamentos } from "./lancamentos";
 
 // Diz ao React que este ambiente de teste usa act().
@@ -72,7 +73,13 @@ function filtrarDespesasDeLazer() {
 
 describe("Lancamentos: filtrar so as despesas de Lazer e limpar (FF-0023)", () => {
   beforeEach(() => {
-    act(() => raiz.render(<Lancamentos />));
+    act(() =>
+      raiz.render(
+        <TransactionsProvider>
+          <Lancamentos />
+        </TransactionsProvider>,
+      ),
+    );
     DADOS.forEach(adicionar);
   });
 
