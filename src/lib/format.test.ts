@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatarComSinal,
+  formatarEscala,
   formatarData,
   formatarDataEHora,
   formatarMes,
@@ -78,5 +79,20 @@ describe("formatacao de mercado", () => {
   it("formatarDataEHora: dia/mes e hora no fuso do aparelho", () => {
     expect(formatarDataEHora(new Date(2026, 10, 28, 22, 54).getTime())).toBe("28/11 22:54");
     expect(formatarDataEHora(new Date(2026, 0, 5, 7, 3).getTime())).toBe("05/01 07:03");
+  });
+});
+
+describe("formatarEscala", () => {
+  it.each([
+    [0, "0"],
+    [250, "250"],
+    [999.6, "1000"],
+    [1000, "1 mil"],
+    [1250, "1,25 mil"],
+    [1500, "1,5 mil"],
+    [20000, "20 mil"],
+    [500000, "500 mil"],
+  ])("%f vira %s", (valor, texto) => {
+    expect(formatarEscala(valor)).toBe(texto);
   });
 });
