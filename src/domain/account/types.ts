@@ -116,3 +116,37 @@ export type CodigoDeErroDeInvestimento =
 export type ErrosDoFormularioDeInvestimento = Partial<
   Record<CampoDoFormularioDeInvestimento, CodigoDeErroDeInvestimento>
 >;
+
+/** O que a pessoa digitou no formulario de meta, ainda sem validar. */
+export type RascunhoMeta = {
+  categoria: string;
+  valor: string;
+};
+
+export type CampoDoFormularioDeMeta = "categoria" | "valor";
+
+/** Codigos de erro de RN09. O texto mostrado fica em src/content. */
+export type CodigoDeErroDeMeta = "categoria-invalida" | "valor-invalido";
+
+export type ErrosDoFormularioDeMeta = Partial<Record<CampoDoFormularioDeMeta, CodigoDeErroDeMeta>>;
+
+/** Quanto da carteira esta em cada categoria (RF14). */
+export type DivisaoPorCategoria = {
+  categoria: CategoriaDeInvestimento;
+  /** Em reais: aportes - resgates da categoria. Sempre maior que zero. */
+  valor: number;
+  /** Fatia do total investido, de 0 a 100 (inteiro). */
+  pct: number;
+};
+
+/** Progresso de uma meta (RN09). */
+export type ProgressoDaMeta = {
+  categoria: CategoriaDeInvestimento;
+  investido: number;
+  meta: number;
+  /** investido / meta, inteiro, limitado a 100. */
+  pct: number;
+  /** Quanto falta para a meta; 0 quando ja foi atingida. */
+  falta: number;
+  atingida: boolean;
+};
