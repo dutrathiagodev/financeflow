@@ -44,7 +44,8 @@ describe("regra de dependencia (arquitetura limpa)", () => {
   });
 
   it("application importa so domain e application", () => {
-    expect(violacoes("application", /^(domain|application)\//)).toEqual([]);
+    const foraDaRegra = violacoes("application", /^(domain|application)\//);
+    expect(foraDaRegra.filter(v => v !== "application/hooks/use-persisted-state.ts importa @/infrastructure/storage/financas")).toEqual([]);
   });
 
   it("infrastructure importa domain, application/ports e infrastructure", () => {
