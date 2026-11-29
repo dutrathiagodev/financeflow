@@ -30,3 +30,38 @@ export function formatarComSinal(
   const entra = tipo === "receita" || tipo === "aporte";
   return `${entra ? "+" : "−"} ${reais.format(Math.abs(valor))}`;
 }
+
+const percentual = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** 13.75 -> "13,75%". */
+export function formatarPercentual(valor: number): string {
+  return `${percentual.format(valor)}%`;
+}
+
+/** Variacao do dia com sinal explicito: "+1,65%" / "−1,65%" (nao depende so da cor). */
+export function formatarVariacao(valor: number): string {
+  return `${valor < 0 ? "−" : "+"}${percentual.format(Math.abs(valor))}%`;
+}
+
+const inteiros = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+  maximumFractionDigits: 0,
+});
+
+/** 334450 -> "R$ 334.450", para valores altos como o bitcoin. */
+export function formatarReaisInteiros(valor: number): string {
+  return inteiros.format(valor);
+}
+
+const dataEHora = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/** Instante (ms) -> "28/11 22:54", no fuso do aparelho. */
+export function formatarDataEHora(instante: number): string {
+  return dataEHora.format(instante).replace(",", "");
+}

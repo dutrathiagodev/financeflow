@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { formatarComSinal, formatarData, formatarMes, formatarReais } from "./format";
+import {
+  formatarComSinal,
+  formatarData,
+  formatarDataEHora,
+  formatarMes,
+  formatarPercentual,
+  formatarReais,
+  formatarReaisInteiros,
+  formatarVariacao,
+} from "./format";
 
 const nbsp = " ";
 
@@ -47,5 +56,27 @@ describe("formatarMes", () => {
   it("janeiro e dezembro nao escorregam de mes ou de ano", () => {
     expect(formatarMes("2026-01")).toBe("Janeiro de 2026");
     expect(formatarMes("2026-12")).toBe("Dezembro de 2026");
+  });
+});
+
+describe("formatacao de mercado", () => {
+  it("formatarPercentual: duas casas e virgula", () => {
+    expect(formatarPercentual(13.75)).toBe("13,75%");
+    expect(formatarPercentual(4.6)).toBe("4,60%");
+  });
+
+  it("formatarVariacao: sinal explicito", () => {
+    expect(formatarVariacao(1.647)).toBe("+1,65%");
+    expect(formatarVariacao(-1.647)).toBe("\u22121,65%");
+    expect(formatarVariacao(0)).toBe("+0,00%");
+  });
+
+  it("formatarReaisInteiros: sem centavos", () => {
+    expect(formatarReaisInteiros(334450).replaceAll("\u00a0", " ")).toBe("R$ 334.450");
+  });
+
+  it("formatarDataEHora: dia/mes e hora no fuso do aparelho", () => {
+    expect(formatarDataEHora(new Date(2026, 10, 28, 22, 54).getTime())).toBe("28/11 22:54");
+    expect(formatarDataEHora(new Date(2026, 0, 5, 7, 3).getTime())).toBe("05/01 07:03");
   });
 });
