@@ -16,7 +16,7 @@
   Seus dados ficam só no seu navegador. Sem cadastro, sem servidor e sem anúncios.
 </p>
 
-<h3 align="center"><a href="#como-rodar"><ins>Rodar o projeto</ins></a></h3>
+<h3 align="center"><a href="https://financeflow-project.vercel.app"><ins>Ver o site no ar</ins></a> &nbsp;·&nbsp; <a href="#como-rodar"><ins>Rodar o projeto</ins></a></h3>
 
 <p align="center">
   <img src="docs/assets/painel.png" alt="Painel do FinanceFlow com saldo, faixa do mês, gastos por categoria e últimas movimentações" width="860" />
@@ -54,7 +54,7 @@ Cadastre cartões com a cor do banco e veja a **fatura aberta**, o **limite disp
 
 ### Planilha do ano
 
-Os 12 meses lado a lado, com categorias nas linhas, **sobra** e **saldo no fim do mês**. Ela não guarda dado nenhum: vem da mesma lista de lançamentos, então nunca discorda da tela. Exporte para o Excel com um clique.
+Os 12 meses lado a lado, com categorias nas linhas, **sobra** e **saldo no fim do mês**. Ela não guarda dado nenhum: vem da mesma lista de lançamentos, então nunca discorda da tela. Exporte em **Excel (.xlsx)** com 4 abas e fórmulas ligadas aos lançamentos (editou no Excel, os totais recalculam), em **CSV** (abre com acentos no Excel e no Google Planilhas) ou **copie os lançamentos** para colar numa planilha.
 
 </td>
 <td width="54%">
@@ -113,7 +113,7 @@ Na primeira visita o app abre com alguns dados de exemplo. Para voltar a eles, u
 | `npm test` | Testes unitários (Vitest) |
 | `npm run build` | Build de produção |
 
-O CI roda lint, typecheck, testes e build em cada PR e em cada push na `main` e na `develop`.
+O CI roda lint, typecheck, testes e build em cada PR e em cada push na `main` e na `develop`. As duas branches são protegidas: só entram por PR com o CI verde.
 
 ## Como é feito
 
@@ -143,6 +143,7 @@ Regra de dependência: `app -> components -> application -> domain`. A `infrastr
 - **Investimento não é despesa (RN07):** fica fora dos totais de receitas e despesas.
 - **Total investido (RN08):** aportes − resgates; resgate maior que o investido não é salvo.
 - **Planilha sem dados próprios (RN10)** e **sobra e saldo calculados sozinhos (RN11).**
+- **Exportação com fórmulas (RN15):** no .xlsx, cada valor da planilha do ano é fórmula ligada às abas Lançamentos e Investimentos.
 - **Parcelas futuras (RN12):** aparecem na lista e na planilha, mas só entram nos totais quando a data chega.
 - **Rendimento é estimativa (RN13):** nunca altera o saldo nem o total investido.
 - **Rede que falha não quebra o app (RN14).**
