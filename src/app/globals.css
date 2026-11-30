@@ -172,6 +172,203 @@ html[data-tema="dark"] {
   outline-offset: 2px;
 }
 
+/*
+ * Movimento: curto, suave e so de entrada (opacidade e 8px de deslocamento).
+ * Tudo abaixo e desligado pela regra de movimento reduzido logo depois.
+ */
+@keyframes ff-entrar {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes ff-fundo {
+  from { opacity: 0; }
+}
+@keyframes ff-gaveta {
+  from { opacity: 0; transform: translateY(28px); }
+}
+@keyframes ff-aviso {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+}
+@keyframes ff-crescer {
+  from { transform: scaleX(0); }
+}
+@keyframes ff-brilho {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@keyframes ff-girar {
+  to { transform: rotate(360deg); }
+}
+@keyframes ff-pulsar {
+  50% { opacity: 0.55; }
+}
+
+/* Cores, bordas e leve "afundar" ao tocar: botoes, links, campos e abas */
+:where(button, a, input, select, textarea, [role="tab"]) {
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease,
+    opacity 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+}
+:where(button:not(:disabled), [role="button"]):active {
+  transform: scale(0.97);
+}
+body {
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Barras de rolagem: finas, arredondadas e nas cores do tema (claro e escuro) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ff-regua-forte) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--ff-regua-forte);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+  transition: background-color 0.2s ease;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--ff-musgo);
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+[data-tema="dark"] *::-webkit-scrollbar-thumb:hover {
+  background: var(--ff-lima);
+  background-clip: content-box;
+}
+
+/* Campos de selecao: seta propria e, onde o navegador permite, lista aberta no estilo do app */
+select {
+  appearance: none;
+  padding-right: 2.25rem;
+  cursor: pointer;
+  color-scheme: light;
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+  background-size: 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23556552' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+}
+[data-tema="dark"] select {
+  color-scheme: dark;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%239bab97' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+}
+select option {
+  background: var(--ff-painel);
+  color: var(--ff-tinta);
+}
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+  select {
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background-image: none;
+    padding-right: 0.75rem;
+  }
+  [data-tema="dark"] select {
+    background-image: none;
+  }
+  select::picker-icon {
+    color: var(--ff-muted);
+    transition: rotate 0.2s ease;
+  }
+  select:open::picker-icon {
+    rotate: 180deg;
+  }
+  ::picker(select) {
+    margin-top: 6px;
+    padding: 5px;
+    border: 1px solid var(--ff-regua-forte);
+    border-radius: var(--radius-base);
+    background: var(--ff-painel);
+    box-shadow: 0 14px 34px rgb(0 0 0 / 0.2);
+    opacity: 1;
+    transition: opacity 0.18s ease, transform 0.18s ease, display 0.18s allow-discrete, overlay 0.18s allow-discrete;
+  }
+  ::picker(select):popover-open {
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  select option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-weight: 400;
+    transition: background-color 0.12s ease;
+  }
+  select option:hover,
+  select option:focus-visible {
+    background: var(--ff-hover);
+    outline: none;
+  }
+  select option:checked {
+    background: var(--ff-menta-fundo);
+    color: #1f2f24;
+    font-weight: 600;
+  }
+  select option::checkmark {
+    order: 1;
+    margin-left: auto;
+    color: currentColor;
+  }
+}
+
+/* Cada tela entra com um leve fade/subida; os blocos seguintes entram em sequencia */
+#conteudo > * {
+  animation: ff-entrar 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+#conteudo > * > :nth-child(2) { animation: ff-entrar 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.05s backwards; }
+#conteudo > * > :nth-child(3) { animation: ff-entrar 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards; }
+#conteudo > * > :nth-child(4) { animation: ff-entrar 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.15s backwards; }
+#conteudo > * > :nth-child(n + 5) { animation: ff-entrar 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards; }
+
+/* Itens novos de lista (lancamentos, metas, cartoes) */
+.ff-entrar { animation: ff-entrar 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.ff-fundo { animation: ff-fundo 0.2s ease-out; }
+.ff-gaveta { animation: ff-gaveta 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+@media (max-width: 1023.98px) {
+  .ff-fundo-m { animation: ff-fundo 0.2s ease-out; }
+  .ff-gaveta-m { animation: ff-gaveta 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+}
+.ff-aviso { animation: ff-aviso 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+.ff-barra { transform-origin: left; animation: ff-crescer 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s backwards; }
+
+/* Carregamento: blocos com brilho passando (esqueleto) e giro (botoes ocupados) */
+.ff-esqueleto {
+  border-radius: var(--radius-base);
+  background: linear-gradient(100deg, var(--ff-regua) 30%, var(--ff-hover) 50%, var(--ff-regua) 70%) 0 0 / 200% 100%;
+  animation: ff-brilho 1.6s linear infinite;
+}
+.ff-girar {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ff-girar 0.7s linear infinite;
+}
+.ff-esqueleto-escuro {
+  background: linear-gradient(100deg, rgb(245 239 230 / 0.08) 30%, rgb(245 239 230 / 0.16) 50%, rgb(245 239 230 / 0.08) 70%) 0 0 / 200% 100%;
+}
+.ff-pulsar { animation: ff-pulsar 1.4s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -189,4 +386,43 @@ body {
   font-family: var(--font-hanken), system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 15px;
   line-height: 1.5;
+}
+
+/* Planilha do ano. Antes ficava em planilha.css: o Next pre-carregava esse CSS em todas as paginas sem uso. */
+.planilha-rolagem {
+  position: relative;
+  /* So rolagem lateral (em tela estreita): a planilha cresce para baixo e a pagina rola */
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid var(--ff-regua-forte);
+  border-radius: var(--radius-base, 10px);
+}
+.planilha-tabela {
+  width: 100%;
+  min-width: 1000px;
+  border-spacing: 0;
+  border-collapse: separate;
+  background: var(--ff-campo);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+.planilha-tabela :is(th, td) { padding: 7px 9px; white-space: nowrap; text-align: right; border-bottom: 1px solid var(--ff-regua); }
+.planilha-tabela th:first-child { position: sticky; left: 0; z-index: 1; text-align: left; background: var(--ff-campo); font-weight: 600; }
+.planilha-tabela thead th { position: sticky; top: 0; z-index: 2; background: var(--ff-painel); border-bottom: 2px solid var(--ff-tinta); }
+.planilha-tabela thead th:first-child { z-index: 3; background: var(--ff-painel); }
+.planilha-tabela [data-atual] { background: var(--ff-agora); }
+.planilha-tabela thead [data-atual] { background: var(--ff-menta-fundo); }
+.planilha-tabela td:last-child { font-weight: 700; border-left: 1px solid var(--ff-regua-forte); }
+.planilha-tabela [data-estilo="secao"] th { background: var(--ff-fundo); font-weight: 700; }
+.planilha-tabela [data-estilo="anterior"] { color: var(--ff-muted); }
+.planilha-tabela [data-estilo="receita"] td { color: var(--ff-receita); }
+.planilha-tabela [data-estilo="despesa"] td, .planilha-tabela [data-estilo="subtotal"] [data-negativo] { color: var(--ff-despesa); }
+.planilha-tabela [data-estilo="subtotal"] td { color: var(--ff-receita); }
+.planilha-tabela [data-estilo="subtotal"] > * { font-weight: 700; border-top: 1px solid var(--ff-tinta); }
+.planilha-tabela [data-estilo="sobra"] > * { background: var(--ff-escuro); color: var(--ff-creme); font-weight: 700; }
+.planilha-tabela [data-estilo="sobra"] [data-negativo] { color: var(--ff-coral); }
+.planilha-tabela [data-estilo="fim"] > * { border-top: 4px double var(--ff-tinta); font-weight: 700; }
+.planilha-tabela [data-estilo="investimento"] td { color: var(--ff-invest); }
+@media (max-width: 600px) {
+  .planilha-tabela th:first-child { max-width: 128px; white-space: normal; }
 }

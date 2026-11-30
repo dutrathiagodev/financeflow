@@ -31,7 +31,7 @@ export function TransactionItem({ movimentacao: m, hoje, nomeCartao, onExcluir }
   const pagamento = m.pagamento === "cartao" ? nomeCartao ?? lista.pagamento.cartao : lista.pagamento.avista;
 
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto_44px] items-center gap-x-3 border-b border-regua px-1 py-1.5 text-[0.93rem] hover:bg-hover lg:grid-cols-[minmax(0,2.3fr)_minmax(0,1fr)_88px_minmax(0,1fr)_minmax(0,1.1fr)_44px] lg:gap-x-4">
+    <li className="ff-entrar grid grid-cols-[minmax(0,1fr)_auto_44px] items-center gap-x-3 border-b border-regua px-1 py-1.5 text-[0.93rem] hover:bg-hover lg:grid-cols-[minmax(0,2.3fr)_minmax(0,1fr)_88px_minmax(0,1fr)_minmax(0,1.1fr)_44px] lg:gap-x-4">
       <div className="flex min-w-0 items-center gap-2.5">
         <span aria-hidden="true" className={cn("size-2.5 flex-none rounded-full", tipo.marcador)} />
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">

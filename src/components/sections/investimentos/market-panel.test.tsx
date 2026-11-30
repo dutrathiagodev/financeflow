@@ -63,7 +63,7 @@ describe("MarketPanel: estados (RF22)", () => {
   it("carregando: mostra Atualizando e desabilita o botao", () => {
     const out = html(<MarketPanel estado={null} carregando onAtualizar={nada} />);
     expect(out).toContain("Atualizando…");
-    expect(out).toMatch(/<button[^>]*disabled=""[^>]*>Atualizar<\/button>/);
+    expect(out).toMatch(/<button[^>]*disabled=""[^>]*>(?:<span[^>]*><\/span>)?Atualizar<\/button>/);
   });
 
   it("atualizado: mostra a data e hora e deixa o botao ativo", () => {

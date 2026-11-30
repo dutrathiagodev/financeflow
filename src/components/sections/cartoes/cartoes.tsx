@@ -46,8 +46,18 @@ export function Cartoes() {
           fatura={ciclo ? formatarReais(ciclo.fatura) : "—"} usoDoLimite={ciclo?.uso ?? 0}
           rotuloDoLimite={`Limite usado de ${c.nome}`} limiteTexto={`${ciclo?.uso ?? 0}% do limite`}
           disponivel={<>Disponível <b className="text-white">{ciclo ? formatarReais(ciclo.disponivel) : "—"}</b></>}>
-          <div className="flex flex-wrap justify-between gap-2 text-[0.875rem] text-creme/70">
-            <span>Limite {formatarReais(c.limite)}</span><span>Fecha dia {c.fechamentoDia} · vence dia {c.vencimentoDia}</span>
+          <div className="flex items-center justify-between gap-2">
+            <div className="grid gap-0.5 text-[0.875rem] text-creme/70">
+              <span>Limite {formatarReais(c.limite)}</span><span>Fecha dia {c.fechamentoDia} · vence dia {c.vencimentoDia}</span>
+            </div>
+            {confirmarCartao === c.id ? null : (
+              <button type="button" title="Remover cartão" aria-label={`Remover cartão ${c.nome}`} onClick={() => setConfirmarCartao(c.id)}
+                className="grid size-11 flex-none cursor-pointer place-items-center rounded-full text-creme/55 hover:bg-white/10 hover:text-coral">
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[18px] fill-none stroke-current" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                </svg>
+              </button>
+            )}
           </div>
           {confirmarCartao === c.id ? (
             <div role="group" aria-label={`Confirmar remoção de ${c.nome}`} className="grid gap-2">
@@ -57,10 +67,7 @@ export function Cartoes() {
                 <Button size="sm" className="border-creme bg-creme text-cartao-corpo" onClick={() => remover(c)}>Confirmar remoção</Button>
               </div>
             </div>
-          ) : (
-            <button type="button" className="min-h-11 w-fit cursor-pointer text-[0.875rem] text-creme/70 underline underline-offset-2 hover:text-white"
-              aria-label={`Remover cartão ${c.nome}`} onClick={() => setConfirmarCartao(c.id)}>Remover cartão</button>
-          )}
+          ) : null}
         </CreditCard>;
       })}
     </div>
