@@ -19,7 +19,7 @@ Os mesmos comandos rodam localmente antes de cada commit. Se um falha, o PR fica
 1. cada função exportada de `src/domain` aparece no teste do próprio arquivo;
 2. cada regra RN01 a RN15 que já tem código no domínio é citada em pelo menos um teste.
 
-Só a RN15 (fórmulas na exportação .xlsx, card FF-0039) ainda não tem código no domínio. Ela está na lista `AINDA_SEM_CODIGO_NO_DOMINIO` do teste; quando o código chegar, o teste obriga a escrever o teste da regra e a tirar a regra da lista.
+A RN15 (fórmulas na exportação .xlsx, card FF-0039) mora na camada de apresentação (`src/components/sections/planilha/exportar.ts`), não no domínio, por isso continua na lista `AINDA_SEM_CODIGO_NO_DOMINIO` do teste. Ela é coberta por `exportar.test.ts`, que abre o .xlsx gerado e confere as abas e as fórmulas.
 
 ## PR com CI vermelho não é mesclado
 
