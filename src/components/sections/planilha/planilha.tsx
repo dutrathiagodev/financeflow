@@ -27,10 +27,14 @@ export function Planilha() {
   const [exportando, setExportando] = useState(false);
   const [erro, setErro] = useState(false);
 
+  const [formato, setFormato] = useState<import("./exportar").Formato>("xlsx");
+  const [aviso, setAviso] = useState("");
+
   async function baixar() {
+    setAviso("");
     setExportando(true);
     setErro(false);
-    try { await (await import("./exportar")).exportarAno(ano, linhas); }
+    try { await (await import("./exportar")).exportarAno(ano, linhas, conta, formato); if (formato === "copiar") setAviso("Lançamentos copiados."); }
     catch { setErro(true); }
     finally { setExportando(false); }
   }
@@ -44,8 +48,11 @@ export function Planilha() {
           <h2 aria-live="polite" className="min-w-16 text-center font-display text-xl font-bold">{ano}</h2>
           <IconButton aria-label="Próximo ano" disabled={ano >= 9999} onClick={() => setEscolha(ano + 1)}>›</IconButton>
         </div>
-        <Button variant="outline" disabled={exportando} onClick={baixar}>{exportando ? "Exportando…" : "Exportar planilha (.xlsx)"}</Button>
+        <div className="flex flex-wrap items-center gap-2"><select aria-label="Formato de exportação" value={formato} onChange={e => setFormato(e.target.value as typeof formato)}>
+          <option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV</option><option value="copiar">Copiar lançamentos</option>
+        </select><Button variant="outline" disabled={exportando} onClick={baixar}>{exportando ? "Exportando…" : "Exportar"}</Button></div>
       </div>
+      <p role="status">{aviso}</p>
       {erro && <p role="alert">A exportação falhou. Tente novamente.</p>}
       <div className="planilha-rolagem" tabIndex={0} role="region" aria-label="Planilha anual rolável">
         <table className="planilha-tabela">
