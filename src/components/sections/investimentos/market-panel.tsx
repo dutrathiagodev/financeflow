@@ -68,6 +68,7 @@ export function MarketPanel({ estado, carregando, onAtualizar }: MarketPanelProp
         <span className="flex items-center gap-3">
           <span role="status">{situacao}</span>
           <Button size="sm" variant="outline" onClick={onAtualizar} disabled={carregando}>
+            {carregando ? <span className="ff-girar" aria-hidden="true" /> : null}
             {textos.atualizar}
           </Button>
         </span>

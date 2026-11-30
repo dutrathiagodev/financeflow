@@ -154,6 +154,7 @@ Um teste (`src/domain/cobertura.test.ts`) exige pelo menos um teste por função
 
 ## Documentação
 
+- [`docs/organizacao-do-projeto.md`](docs/organizacao-do-projeto.md): como o projeto está organizado (pastas, camadas, telas, fluxo de um lançamento)
 - [`docs/Prd/2_PRD_FinanceFlow.html`](docs/Prd/2_PRD_FinanceFlow.html): requisitos, regras de negócio, fluxos, telas, modelo de dados, design system e identidade visual
 - [`docs/Prd/1_Landing_FinanceFlow.html`](docs/Prd/1_Landing_FinanceFlow.html): landing page de referência
 - [`docs/Prd/3_Plataforma_FinanceFlow.html`](docs/Prd/3_Plataforma_FinanceFlow.html): plataforma de exemplo funcionando em um único HTML
