@@ -102,8 +102,8 @@ export function Sheet({ aberto, onFechar, titulo, rotuloFechar, children, modal 
   return (
     <div
       className={cn(
-        modal ? "fixed inset-0 z-60 flex items-end bg-escuro/60 lg:items-center lg:justify-center" : aberto
-          ? "max-lg:fixed max-lg:inset-0 max-lg:z-60 max-lg:flex max-lg:items-end max-lg:bg-escuro/60"
+        modal ? "ff-fundo fixed inset-0 z-60 flex items-end bg-escuro/60 lg:items-center lg:justify-center" : aberto
+          ? "ff-fundo-m max-lg:fixed max-lg:inset-0 max-lg:z-60 max-lg:flex max-lg:items-end max-lg:bg-escuro/60"
           : "max-lg:hidden",
         className,
       )}
@@ -117,7 +117,7 @@ export function Sheet({ aberto, onFechar, titulo, rotuloFechar, children, modal 
         role={aberto ? "dialog" : undefined}
         aria-modal={aberto ? true : undefined}
         aria-label={aberto ? titulo : undefined}
-        className={modal ? "relative max-h-[92dvh] w-full overflow-auto rounded-t-base border border-regua-forte bg-painel p-[22px] pb-[calc(22px+env(safe-area-inset-bottom))] lg:max-w-[440px] lg:rounded-base lg:p-6" : "relative w-full outline-none max-lg:max-h-[92vh] max-lg:overflow-auto max-lg:rounded-t-base max-lg:bg-fundo max-lg:p-3 max-lg:pb-[calc(12px+env(safe-area-inset-bottom))]"}
+        className={modal ? "ff-gaveta relative max-h-[92dvh] w-full overflow-auto rounded-t-base border border-regua-forte bg-painel p-[22px] pb-[calc(22px+env(safe-area-inset-bottom))] lg:max-w-[440px] lg:rounded-base lg:p-6" : "ff-gaveta-m relative w-full outline-none max-lg:max-h-[92vh] max-lg:overflow-auto max-lg:rounded-t-base max-lg:bg-fundo max-lg:p-3 max-lg:pb-[calc(12px+env(safe-area-inset-bottom))]"}
       >
         <button
           type="button"

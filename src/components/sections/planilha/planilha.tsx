@@ -9,7 +9,6 @@ import { Select } from "@/components/ui/field";
 import { mesesDaPlanilha } from "@/content/planilha";
 import { planilhaDoAno } from "@/domain/account/annual-sheet";
 import { linhasDaPlanilha } from "./linhas";
-import "./planilha.css";
 
 const numero = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function valor(v: number | null, sinal: boolean) {
@@ -51,7 +50,7 @@ export function Planilha() {
         </div>
         <div className="flex flex-wrap items-center gap-2"><Select className="w-auto" aria-label="Formato de exportação" value={formato} onChange={e => setFormato(e.target.value as typeof formato)}>
           <option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV</option><option value="copiar">Copiar lançamentos</option>
-        </Select><Button variant="outline" disabled={exportando} onClick={baixar}>{exportando ? "Exportando…" : "Exportar"}</Button></div>
+        </Select><Button variant="outline" disabled={exportando} onClick={baixar}>{exportando ? <><span className="ff-girar" aria-hidden="true" /> Exportando…</> : "Exportar"}</Button></div>
       </div>
       <p role="status">{aviso}</p>
       {erro && <p role="alert">A exportação falhou. Tente novamente.</p>}

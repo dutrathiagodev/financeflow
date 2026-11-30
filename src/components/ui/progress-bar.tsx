@@ -20,7 +20,7 @@ export function ProgressBar({ value, label, className }: ProgressBarProps) {
       aria-valuenow={pct}
       className={cn("h-2 overflow-hidden rounded-full bg-invest-suave", className)}
     >
-      <i className="block h-full bg-invest" style={{ width: `${pct}%` }} />
+      <i className="ff-barra block h-full bg-invest" style={{ width: `${pct}%` }} />
     </div>
   );
 }

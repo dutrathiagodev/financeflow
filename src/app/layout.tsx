@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Hanken_Grotesk } from "next/font/google";
 import { TransactionsProvider } from "@/application/hooks/transactions-provider";
 import { AppShell } from "@/components/layout/app-shell";
+import { LoadingScreen } from "@/components/layout/loading-screen";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { site } from "@/content/brand";
 import { urlDoSite } from "@/lib/site-url";
@@ -55,7 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
-          <TransactionsProvider>
+          <TransactionsProvider carregando={<LoadingScreen mensagem="Carregando suas finanças…" />}>
             <AppShell>{children}</AppShell>
           </TransactionsProvider>
         </ThemeProvider>
