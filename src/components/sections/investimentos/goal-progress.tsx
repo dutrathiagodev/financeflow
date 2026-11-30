@@ -31,10 +31,10 @@ export function GoalProgress({ progresso: p, onRemover }: GoalProgressProps) {
         </div>
       </div>
       <ProgressBar value={p.pct} label={titulo} className="my-2.5" />
-      <small className="block font-semibold text-invest">
+      <small className="block text-[0.875rem] font-semibold text-invest">
         {textos.progresso(formatarReais(p.investido), formatarReais(p.meta), p.pct)}
       </small>
-      <small className="mt-0.5 block text-muted">
+      <small className="mt-0.5 block text-[0.875rem] text-muted">
         {p.atingida ? textos.atingida : textos.falta(formatarReais(p.falta))}
       </small>
     </li>

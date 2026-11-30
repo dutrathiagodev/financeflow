@@ -5,6 +5,7 @@ import { useAccount } from "@/application/hooks/use-account";
 import { useToday } from "@/application/hooks/use-today";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
+import { Select } from "@/components/ui/field";
 import { mesesDaPlanilha } from "@/content/planilha";
 import { planilhaDoAno } from "@/domain/account/annual-sheet";
 import { linhasDaPlanilha } from "./linhas";
@@ -48,9 +49,9 @@ export function Planilha() {
           <h2 aria-live="polite" className="min-w-16 text-center font-display text-xl font-bold">{ano}</h2>
           <IconButton aria-label="Próximo ano" disabled={ano >= 9999} onClick={() => setEscolha(ano + 1)}>›</IconButton>
         </div>
-        <div className="flex flex-wrap items-center gap-2"><select aria-label="Formato de exportação" value={formato} onChange={e => setFormato(e.target.value as typeof formato)}>
+        <div className="flex flex-wrap items-center gap-2"><Select className="w-auto" aria-label="Formato de exportação" value={formato} onChange={e => setFormato(e.target.value as typeof formato)}>
           <option value="xlsx">Excel (.xlsx)</option><option value="csv">CSV</option><option value="copiar">Copiar lançamentos</option>
-        </select><Button variant="outline" disabled={exportando} onClick={baixar}>{exportando ? "Exportando…" : "Exportar"}</Button></div>
+        </Select><Button variant="outline" disabled={exportando} onClick={baixar}>{exportando ? "Exportando…" : "Exportar"}</Button></div>
       </div>
       <p role="status">{aviso}</p>
       {erro && <p role="alert">A exportação falhou. Tente novamente.</p>}
